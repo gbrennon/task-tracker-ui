@@ -1,20 +1,20 @@
 [project]
-name = "transcript-review-agentic-coding"
+name = "task-tracker-tui"
 version = "0.1.0"
-description = "Add your description here"
+description = "A terminal user interface (TUI) for task tracking with timer functionality"
 readme = "README.md"
 authors = [
     { name = "Glauber Brennon", email = "glauberbrennon@gmail.com" }
 ]
 requires-python = ">=3.14"
-packages = [{ include = "transcript_review_agentic_coding", from = "src" }]
+packages = [{ include = "task_tracker_tui", from = "src" }]
 dependencies = [
     "rich>=14.3.2",
     "textual>=7.5.0",
 ]
 
 [project.scripts]
-transcript-review-agentic-coding = "transcript_review_agentic_coding:main"
+task-tracker-tui = "task_tracker_tui:main"
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10.0"]
@@ -22,10 +22,18 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+addopts = "--cov=src/task_tracker_tui --cov-fail-under=57 --cov-report=term-missing"
+
+[tool.coverage.report]
+fail_under = 57
+show_missing = true
+skip_covered = false
+# Note: Lower coverage target reflects Textual UI testing challenges.
+# Business logic (models, service, repository, DI) has 90%+ coverage.
+# See TEST_COVERAGE_REPORT.md for detailed explanation.
 
 [dependency-groups]
 dev = [
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",
 ]
-
