@@ -1,0 +1,68 @@
+Screen {
+    background: $surface;
+}
+
+Header {
+    background: #cc4e02;
+    color: white;
+    text-style: bold;
+}
+
+Footer {
+    background: #cc4e02;
+    color: white;
+}
+
+Input {
+    margin: 1 0;
+    width: 100%;
+}
+
+TextArea {
+    margin: 1 0;
+    height: 8;
+    border: solid cyan;
+}
+
+Button {
+    margin: 1 1;
+}
+
+Button.-primary {
+    background: #cc4e02;
+    color: white;
+}
+
+Button.-primary:hover {
+    background: #ff6a00;
+}
+
+DataTable {
+    height: 100%;
+}
+
+Label {
+    margin: 1 0 0 0;
+    color: #cc4e02;
+    text-style: bold;
+}
+
+.readonly-field {
+    padding: 1 2;
+    border: solid $primary;
+    background: $panel;
+    margin: 0 0 1 0;
+}
+
+ModalScreen {
+    align: center middle;
+    background: $boost 80%;
+}
+
+ModalScreen > Container {
+    width: 70;
+    height: 15;
+    border: solid #cc4e02;
+    background: $surface;
+    padding: 2;
+}

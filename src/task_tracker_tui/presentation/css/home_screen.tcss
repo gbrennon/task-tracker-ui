@@ -1,0 +1,15 @@
+#home-container {
+    padding: 2 4;
+    height: 100%;
+}
+
+#instructions {
+    padding: 1 2;
+    border: solid #cc4e02;
+}
+
+#buttons {
+    align: center middle;
+    height: auto;
+    margin-top: 2;
+}

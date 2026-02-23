@@ -1,0 +1,10 @@
+#create-container {
+    padding: 2 4;
+    height: 100%;
+}
+
+#error {
+    color: red;
+    margin: 1 0;
+    height: 1;
+}

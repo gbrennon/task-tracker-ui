@@ -1,0 +1,8 @@
+#list-container {
+    padding: 2 4;
+    height: 100%;
+}
+
+#tasks_table {
+    height: 100%;
+}

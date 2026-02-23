@@ -1,0 +1,11 @@
+#detail-container {
+    padding: 2 4;
+    height: 100%;
+}
+
+#task_details, #timer_display, #task_summary {
+    border: solid cyan;
+    padding: 2;
+    height: auto;
+    margin: 1 0;
+}

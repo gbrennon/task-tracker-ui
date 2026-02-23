@@ -1,0 +1,5 @@
+#action_buttons {
+    align: center middle;
+    height: auto;
+    margin-top: 2;
+}

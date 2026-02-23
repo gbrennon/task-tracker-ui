@@ -1,0 +1,4 @@
+#timer_display {
+    padding: 2 4;
+    height: auto;
+}
