@@ -81,3 +81,4 @@ uv.lock
 
 # Session state
 /.copilot/
+*.json
