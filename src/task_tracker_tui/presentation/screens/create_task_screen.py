@@ -40,7 +40,7 @@ class CreateTaskScreen(Screen):
         self.query_one("#task_id", Input).focus()
 
     @on(Button.Pressed, "#create_btn")
-    def handle_create(self):
+    async def handle_create(self):
         task_id = self.query_one("#task_id", Input).value.strip()
         stage_uuid = self.query_one("#stage_uuid", Input).value.strip()
         error_widget = self.query_one("#error", Static)
@@ -56,7 +56,7 @@ class CreateTaskScreen(Screen):
             task_id=task_id,
             stage_uuid=stage_uuid,
         )
-        response = self.app.create_task_service.execute(request)
+        response = await self.app.create_task_service.execute(request)
         self.app.pop_screen()
         self.app.router.push_screen(ScreenName.ACTIVE_TASK, task_id=task_id)
 

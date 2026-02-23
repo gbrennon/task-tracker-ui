@@ -6,7 +6,7 @@ class ToggleTaskTimerService(ToggleTaskTimerPort):
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def execute(self, request: ToggleTaskTimerRequest) -> ToggleTaskTimerResponse:
+    async def execute(self, request: ToggleTaskTimerRequest) -> ToggleTaskTimerResponse:
         task = self.repository.find_by_id(request.task_id)
 
         if not task:

@@ -27,12 +27,12 @@ class TaskListScreen(Screen):
         )
         yield Footer()
 
-    def on_mount(self):
+    async def on_mount(self):
         table = self.query_one("#tasks_table", DataTable)
         table.cursor_type = "row"
         table.zebra_stripes = True
         table.add_columns("#", "Task ID", "Status", "Time (min)", "Created")
-        response = self.app.get_all_tasks_service.execute()
+        response = await self.app.get_all_tasks_service.execute()
         tasks = response.tasks
         if not tasks:
             table.add_row("", "No tasks found", "", "", "")

@@ -7,7 +7,7 @@ class CompleteTaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def execute(self, request: CompleteTaskRequest) -> CompleteTaskResponse:
+    async def execute(self, request: CompleteTaskRequest) -> CompleteTaskResponse:
         task = self.repository.find_by_id(request.task_id)
 
         if task is None:

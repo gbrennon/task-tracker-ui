@@ -7,7 +7,7 @@ class CreateTaskService:
     def __init__(self, task_repository: TaskRepository):
         self.task_repository = task_repository
 
-    def execute(self, request: CreateTaskRequest) -> CreateTaskResponse:
+    async def execute(self, request: CreateTaskRequest) -> CreateTaskResponse:
         task = Task(
             title=request.title,
             description=request.description,

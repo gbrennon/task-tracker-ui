@@ -28,8 +28,8 @@ class ActiveTaskScreen(Screen):
         if not hasattr(self, 'current_task'):
             return
         if self.current_task.timer.is_running:
-            def do_toggle():
-                self.app.toggle_task_timer_service.execute(
+            async def do_toggle():
+                await self.app.toggle_task_timer_service.execute(
                     ToggleTaskTimerRequest(task_id=self.task_id)
                 )
                 self.timer_widget.update_display()
@@ -40,8 +40,8 @@ class ActiveTaskScreen(Screen):
                 )
             )
         else:
-            def do_toggle():
-                self.app.toggle_task_timer_service.execute(
+            async def do_toggle():
+                await self.app.toggle_task_timer_service.execute(
                     ToggleTaskTimerRequest(task_id=self.task_id)
                 )
                 self.timer_widget.update_display()

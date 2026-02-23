@@ -19,6 +19,6 @@ class CompleteTaskResponse:
 class CompleteTaskPort(Protocol):
     """Port for completing a task."""
 
-    def execute(self, request: CompleteTaskRequest) -> CompleteTaskResponse:
+    async def execute(self, request: CompleteTaskRequest) -> CompleteTaskResponse:
         """Complete a task by its ID."""
         ...

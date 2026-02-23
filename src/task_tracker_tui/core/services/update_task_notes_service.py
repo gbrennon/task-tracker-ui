@@ -9,7 +9,7 @@ class UpdateTaskNotesService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def execute(self, request: UpdateTaskNotesRequest) -> UpdateTaskNotesResponse:
+    async def execute(self, request: UpdateTaskNotesRequest) -> UpdateTaskNotesResponse:
         task = self.repository.find_by_id(request.task_id)
 
         if task is None:

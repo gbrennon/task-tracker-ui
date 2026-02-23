@@ -21,12 +21,12 @@ class TaskTimerWidget(Static):
     def compose(self) -> ComposeResult:
         yield Static(id="timer_display")
 
-    def update_display(self):
+    async def update_display(self):
         """Update the timer display with current task information."""
         if not self.task_id:
             return
 
-        response = self.app.get_task_service.get_task(
+        response = await self.app.get_task_service.get_task(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task

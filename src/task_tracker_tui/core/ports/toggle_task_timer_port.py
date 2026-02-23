@@ -13,5 +13,5 @@ class ToggleTaskTimerResponse:
 
 
 class ToggleTaskTimerPort(Protocol):
-    def execute(self, request: ToggleTaskTimerRequest) -> ToggleTaskTimerResponse:
+    async def execute(self, request: ToggleTaskTimerRequest) -> ToggleTaskTimerResponse:
         ...

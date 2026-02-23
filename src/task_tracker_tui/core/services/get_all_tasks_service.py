@@ -6,6 +6,6 @@ class GetAllTasksService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    def execute(self) -> GetAllTasksResponse:
+    async def execute(self) -> GetAllTasksResponse:
         tasks = self.repository.find_all()
         return GetAllTasksResponse(tasks=tasks)

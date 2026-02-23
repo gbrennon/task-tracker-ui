@@ -11,6 +11,6 @@ class GetTaskResponse:
     task: Optional[Task]
 
 class GetTaskPort(Protocol):
-    def execute(self, request: GetTaskRequest) -> GetTaskResponse:
+    async def execute(self, request: GetTaskRequest) -> GetTaskResponse:
         ...
 

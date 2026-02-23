@@ -18,6 +18,6 @@ class UpdateTaskNotesResponse:
 class UpdateTaskNotesPort(Protocol):
     """Port for updating task notes."""
 
-    def execute(self, request: UpdateTaskNotesRequest) -> UpdateTaskNotesResponse:
+    async def execute(self, request: UpdateTaskNotesRequest) -> UpdateTaskNotesResponse:
         """Update the notes of a task."""
         ...

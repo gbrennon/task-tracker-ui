@@ -41,8 +41,8 @@ class CompleteTaskScreen(Screen):
         )
         yield Footer()
 
-    def on_mount(self):
-        response = self.app.get_task_service.get_task(
+    async def on_mount(self):
+        response = await self.app.get_task_service.get_task(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task
@@ -58,13 +58,13 @@ class CompleteTaskScreen(Screen):
         self.query_one("#notes_input", TextArea).focus()
 
     @on(Button.Pressed, "#complete_btn")
-    def handle_complete(self):
+    async def handle_complete(self):
         notes = self.query_one("#notes_input", TextArea).text.strip()
         if notes:
-            self.app.update_task_notes_service.execute(
+            await self.app.update_task_notes_service.execute(
                 UpdateTaskNotesRequest(task_id=self.task_id, notes=notes)
             )
-        self.app.complete_task_service.execute(
+        await self.app.complete_task_service.execute(
             CompleteTaskRequest(task_id=self.task_id)
         )
         self.app.pop_screen()

@@ -3,6 +3,7 @@ from textual.widgets import Static, Button
 from textual.containers import Container, Horizontal
 from textual.app import ComposeResult
 from textual import on
+import asyncio
 
 
 class CommonConfirm(ModalScreen):
@@ -28,13 +29,17 @@ class CommonConfirm(ModalScreen):
         )
 
     @on(Button.Pressed, "#confirm-yes")
-    def handle_yes(self) -> None:
+    async def handle_yes(self) -> None:
         if self.on_confirm:
-            self.on_confirm()
+            result = self.on_confirm()
+            if asyncio.iscoroutine(result):
+                await result
         self._dismiss_fn(True)
 
     @on(Button.Pressed, "#confirm-no")
-    def handle_no(self) -> None:
+    async def handle_no(self) -> None:
         if self.on_cancel:
-            self.on_cancel()
+            result = self.on_cancel()
+            if asyncio.iscoroutine(result):
+                await result
         self._dismiss_fn(False)

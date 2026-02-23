@@ -12,5 +12,5 @@ class GetAllTasksResponse:
     tasks: list[Task]
 
 class GetAllTasksPort(Protocol):
-    def execute(self, request: GetAllTasksRequest) -> GetAllTasksResponse:
+    async def execute(self, request: GetAllTasksRequest) -> GetAllTasksResponse:
         ...

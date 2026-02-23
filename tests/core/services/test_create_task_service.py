@@ -1,11 +1,13 @@
 from unittest.mock import create_autospec
+import pytest
 
 from task_tracker_tui.core.ports.create_task_port import CreateTaskRequest
 from task_tracker_tui.core.ports.task_repository import TaskRepository
 from task_tracker_tui.core.services.create_task_service import CreateTaskService
 
 
-def test_create_task_service_execute_success():
+@pytest.mark.asyncio
+async def test_create_task_service_execute_success():
     # Arrange
     mock_repository = create_autospec(TaskRepository)
     service = CreateTaskService(mock_repository)
@@ -15,7 +17,7 @@ def test_create_task_service_execute_success():
     )
 
     # Act
-    response = service.execute(request)
+    response = await service.execute(request)
 
     # Assert
     assert response.success is True
@@ -26,7 +28,8 @@ def test_create_task_service_execute_success():
     mock_repository.save.assert_called_once()
 
 
-def test_create_task_service_execute_with_task_id_and_stage_uuid():
+@pytest.mark.asyncio
+async def test_create_task_service_execute_with_task_id_and_stage_uuid():
     # Arrange
     mock_repository = create_autospec(TaskRepository)
     service = CreateTaskService(mock_repository)
@@ -38,7 +41,7 @@ def test_create_task_service_execute_with_task_id_and_stage_uuid():
     )
 
     # Act
-    response = service.execute(request)
+    response = await service.execute(request)
 
     # Assert
     assert response.success is True

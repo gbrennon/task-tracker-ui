@@ -4,7 +4,8 @@ from task_tracker_tui.core.services.get_all_tasks_service import GetAllTasksServ
 from task_tracker_tui.core.models import Task
 
 
-def test_get_all_tasks_service_execute():
+@pytest.mark.asyncio
+async def test_get_all_tasks_service_execute():
     # Arrange
     mock_repository = Mock()
     tasks = [
@@ -15,23 +16,23 @@ def test_get_all_tasks_service_execute():
     service = GetAllTasksService(mock_repository)
 
     # Act
-    response = service.execute()
+    response = await service.execute()
 
     # Assert
     assert response.tasks == tasks
     mock_repository.find_all.assert_called_once()
 
 
-def test_get_all_tasks_service_execute_empty():
+@pytest.mark.asyncio
+async def test_get_all_tasks_service_execute_empty():
     # Arrange
     mock_repository = Mock()
     mock_repository.find_all.return_value = []
     service = GetAllTasksService(mock_repository)
 
     # Act
-    response = service.execute()
+    response = await service.execute()
 
     # Assert
     assert response.tasks == []
     mock_repository.find_all.assert_called_once()
-

@@ -76,8 +76,8 @@ class TaskDetailScreen(Screen):
         self.update_display()
         self.set_interval(0.25, self.update_display)
 
-    def update_display(self):
-        response = self.app.get_task_service.get_task(
+    async def update_display(self):
+        response = await self.app.get_task_service.get_task(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task
@@ -127,21 +127,21 @@ class TaskDetailScreen(Screen):
         if not hasattr(self, 'current_task') or self.current_task.is_completed():
             return
         if self.current_task.timer.is_running:
-            def do_toggle():
-                self.app.toggle_task_timer_service.execute(
+            async def do_toggle():
+                await self.app.toggle_task_timer_service.execute(
                     ToggleTaskTimerRequest(task_id=self.task_id)
                 )
-                self.update_display()
+                await self.update_display()
             from ..components.common_confirm import CommonConfirm
             self.app.push_screen(
                 CommonConfirm("Pause this task?", on_confirm=do_toggle)
             )
         else:
-            def do_toggle():
-                self.app.toggle_task_timer_service.execute(
+            async def do_toggle():
+                await self.app.toggle_task_timer_service.execute(
                     ToggleTaskTimerRequest(task_id=self.task_id)
                 )
-                self.update_display()
+                await self.update_display()
             from ..components.common_confirm import CommonConfirm
             self.app.push_screen(
                 CommonConfirm("Resume this task?", on_confirm=do_toggle)

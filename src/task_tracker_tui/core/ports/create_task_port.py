@@ -18,5 +18,5 @@ class CreateTaskResponse:
     task: Task | None = None
 
 class CreateTaskPort(Protocol):
-    def execute(self, request: CreateTaskRequest) -> CreateTaskResponse:
+    async def execute(self, request: CreateTaskRequest) -> CreateTaskResponse:
         ...
