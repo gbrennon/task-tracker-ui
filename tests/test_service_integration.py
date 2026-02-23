@@ -1,7 +1,7 @@
 """Integration tests for services workflow."""
 
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, AsyncMock, patch
 from task_tracker_tui.core.models import Task
 from task_tracker_tui.core.services.create_task_service import CreateTaskService
 from task_tracker_tui.core.services.get_task_service import GetTaskService
@@ -17,7 +17,7 @@ from task_tracker_tui.core.ports.complete_task_port import CompleteTaskRequest
 @pytest.mark.asyncio
 async def test_create_and_retrieve_task() -> None:
     """Test creating and retrieving a task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     created_task: Task | None = None
     
     def save_task(task: Task) -> None:
@@ -47,7 +47,7 @@ async def test_create_and_retrieve_task() -> None:
 @pytest.mark.asyncio
 async def test_toggle_and_complete_task() -> None:
     """Test toggling timer and completing task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
@@ -74,7 +74,7 @@ async def test_toggle_and_complete_task() -> None:
 @pytest.mark.asyncio
 async def test_multiple_toggle_cycles() -> None:
     """Test multiple timer toggle cycles."""
-    repository = MagicMock()
+    repository = AsyncMock()
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
@@ -99,7 +99,7 @@ async def test_multiple_toggle_cycles() -> None:
 @pytest.mark.asyncio
 async def test_create_service_with_minimal_data() -> None:
     """Test creating service with minimal data."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     request = CreateTaskRequest(title="Task", description="Desc")
@@ -113,7 +113,7 @@ async def test_create_service_with_minimal_data() -> None:
 @pytest.mark.asyncio
 async def test_get_service_returns_none_for_missing() -> None:
     """Test get service returns None for missing task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_by_id.return_value = None
     
     service = GetTaskService(repository)
@@ -127,7 +127,7 @@ async def test_get_service_returns_none_for_missing() -> None:
 @pytest.mark.asyncio
 async def test_toggle_service_with_missing_task() -> None:
     """Test toggle service with missing task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_by_id.return_value = None
     
     service = ToggleTaskTimerService(repository)
@@ -141,7 +141,7 @@ async def test_toggle_service_with_missing_task() -> None:
 @pytest.mark.asyncio
 async def test_service_calls_repository_save() -> None:
     """Test that service calls repository save."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     request = CreateTaskRequest(title="Task", description="Desc")
@@ -155,7 +155,7 @@ async def test_service_calls_repository_save() -> None:
 @pytest.mark.asyncio
 async def test_service_calls_repository_find() -> None:
     """Test that service calls repository find."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     

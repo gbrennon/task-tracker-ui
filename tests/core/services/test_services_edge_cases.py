@@ -1,7 +1,7 @@
 """Edge case tests for services."""
 
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock
 from task_tracker_tui.core.models import Task
 from task_tracker_tui.core.services.create_task_service import CreateTaskService
 from task_tracker_tui.core.services.get_all_tasks_service import GetAllTasksService
@@ -18,7 +18,7 @@ from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesRe
 @pytest.mark.asyncio
 async def test_create_task_with_provided_ids():
     """Test creating task uses provided IDs."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     request = CreateTaskRequest(
@@ -39,7 +39,7 @@ async def test_create_task_with_provided_ids():
 @pytest.mark.asyncio
 async def test_create_multiple_tasks_respects_ids():
     """Test creating multiple tasks with provided IDs."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     tasks = []
@@ -63,7 +63,7 @@ async def test_create_multiple_tasks_respects_ids():
 @pytest.mark.asyncio
 async def test_get_all_preserves_order():
     """Test getting all tasks preserves list order."""
-    repository = MagicMock()
+    repository = AsyncMock()
     
     # Create tasks in specific order
     tasks = [
@@ -87,7 +87,7 @@ async def test_get_all_preserves_order():
 @pytest.mark.asyncio
 async def test_get_all_with_mixed_completion_states():
     """Test getting tasks with mixed completion states."""
-    repository = MagicMock()
+    repository = AsyncMock()
     
     tasks = []
     for i in range(5):
@@ -112,7 +112,7 @@ async def test_get_all_with_mixed_completion_states():
 @pytest.mark.asyncio
 async def test_rapid_toggle_cycles():
     """Test rapid toggle cycles maintain state."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     
@@ -132,7 +132,7 @@ async def test_rapid_toggle_cycles():
 @pytest.mark.asyncio
 async def test_toggle_accumulates_elapsed_time():
     """Test that toggle cycles accumulate elapsed time."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     
@@ -154,7 +154,7 @@ async def test_toggle_accumulates_elapsed_time():
 @pytest.mark.asyncio
 async def test_complete_task_with_notes():
     """Test completing task with notes."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(
         title="Test",
         description="Desc",
@@ -176,7 +176,7 @@ async def test_complete_task_with_notes():
 @pytest.mark.asyncio
 async def test_complete_saves_to_repository():
     """Test that complete calls repository save."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     
@@ -191,7 +191,7 @@ async def test_complete_saves_to_repository():
 @pytest.mark.asyncio
 async def test_update_notes_to_empty():
     """Test updating notes to empty string."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(
         title="Test",
         description="Desc",
@@ -213,7 +213,7 @@ async def test_update_notes_to_empty():
 @pytest.mark.asyncio
 async def test_update_notes_to_very_long():
     """Test updating notes to very long string."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     
@@ -230,7 +230,7 @@ async def test_update_notes_to_very_long():
 @pytest.mark.asyncio
 async def test_update_notes_preserves_other_fields():
     """Test that updating notes doesn't affect other fields."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(
         title="Original Title",
         description="Original Desc",

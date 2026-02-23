@@ -8,7 +8,7 @@ class CompleteTaskService:
         self.repository = repository
 
     async def execute(self, request: CompleteTaskRequest) -> CompleteTaskResponse:
-        task = self.repository.find_by_id(request.task_id)
+        task = await self.repository.find_by_id(request.task_id)
 
         if task is None:
             return CompleteTaskResponse(
@@ -18,7 +18,7 @@ class CompleteTaskService:
             )
 
         task.complete()
-        self.repository.save(task)
+        await self.repository.save(task)
 
         return CompleteTaskResponse(
             success=True,

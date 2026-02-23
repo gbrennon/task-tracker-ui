@@ -14,6 +14,6 @@ class CreateTaskService:
             task_id=request.task_id,
             stage_uuid=request.stage_uuid,
         )
-        self.task_repository.save(task)
+        await self.task_repository.save(task)
 
         return CreateTaskResponse(success=True, message="Task created successfully.", task=task)

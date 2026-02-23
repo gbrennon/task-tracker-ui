@@ -2,7 +2,7 @@
 
 import pytest
 from datetime import datetime
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, AsyncMock
 
 from task_tracker_tui.core.models import Task, TaskTimer
 from task_tracker_tui.core.services.create_task_service import CreateTaskService
@@ -22,7 +22,7 @@ from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesRe
 @pytest.mark.asyncio
 async def test_create_task_with_all_fields():
     """Test creating task with all optional fields."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     request = CreateTaskRequest(
@@ -44,7 +44,7 @@ async def test_create_task_with_all_fields():
 @pytest.mark.asyncio
 async def test_create_task_minimal():
     """Test creating task with minimal fields."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CreateTaskService(repository)
     
     request = CreateTaskRequest(title="Task", description="Desc")
@@ -59,7 +59,7 @@ async def test_create_task_minimal():
 @pytest.mark.asyncio
 async def test_toggle_timer_when_running_pauses():
     """Test toggling when timer is running pauses it."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = ToggleTaskTimerService(repository)
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
@@ -79,7 +79,7 @@ async def test_toggle_timer_when_running_pauses():
 @pytest.mark.asyncio
 async def test_toggle_timer_when_paused_resumes():
     """Test toggling when timer is paused resumes it."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = ToggleTaskTimerService(repository)
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
@@ -98,7 +98,7 @@ async def test_toggle_timer_when_paused_resumes():
 @pytest.mark.asyncio
 async def test_toggle_timer_nonexistent_task():
     """Test toggling timer for nonexistent task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_by_id.return_value = None
     service = ToggleTaskTimerService(repository)
     
@@ -112,7 +112,7 @@ async def test_toggle_timer_nonexistent_task():
 @pytest.mark.asyncio
 async def test_complete_already_completed_task():
     """Test completing an already completed task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CompleteTaskService(repository)
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
@@ -131,7 +131,7 @@ async def test_complete_already_completed_task():
 @pytest.mark.asyncio
 async def test_complete_task_stops_timer():
     """Test that completing task stops the timer."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = CompleteTaskService(repository)
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
@@ -149,7 +149,7 @@ async def test_complete_task_stops_timer():
 @pytest.mark.asyncio
 async def test_update_notes_only():
     """Test updating only notes."""
-    repository = MagicMock()
+    repository = AsyncMock()
     service = UpdateTaskNotesService(repository)
     
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
@@ -166,7 +166,7 @@ async def test_update_notes_only():
 @pytest.mark.asyncio
 async def test_update_nonexistent_task():
     """Test updating nonexistent task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_by_id.return_value = None
     service = UpdateTaskNotesService(repository)
     
@@ -181,7 +181,7 @@ async def test_update_nonexistent_task():
 @pytest.mark.asyncio
 async def test_get_all_empty_repository():
     """Test getting all tasks from empty repository."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_all.return_value = []
     service = GetAllTasksService(repository)
     
@@ -195,7 +195,7 @@ async def test_get_all_empty_repository():
 @pytest.mark.asyncio
 async def test_get_all_multiple_tasks():
     """Test getting multiple tasks."""
-    repository = MagicMock()
+    repository = AsyncMock()
     tasks = [
         Task(title="Task1", description="Desc1", task_id="1", stage_uuid="u1"),
         Task(title="Task2", description="Desc2", task_id="2", stage_uuid="u2"),
@@ -215,7 +215,7 @@ async def test_get_all_multiple_tasks():
 @pytest.mark.asyncio
 async def test_get_existing_task():
     """Test getting an existing task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     task = Task(title="Test", description="Desc", task_id="123", stage_uuid="uuid")
     repository.find_by_id.return_value = task
     service = GetTaskService(repository)
@@ -232,7 +232,7 @@ async def test_get_existing_task():
 @pytest.mark.asyncio
 async def test_get_nonexistent_task():
     """Test getting a nonexistent task."""
-    repository = MagicMock()
+    repository = AsyncMock()
     repository.find_by_id.return_value = None
     service = GetTaskService(repository)
     

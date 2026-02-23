@@ -7,5 +7,5 @@ class GetAllTasksService:
         self.repository = repository
 
     async def execute(self) -> GetAllTasksResponse:
-        tasks = self.repository.find_all()
+        tasks = await self.repository.find_all()
         return GetAllTasksResponse(tasks=tasks)

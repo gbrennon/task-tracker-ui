@@ -1,7 +1,7 @@
 """Core layer integration tests."""
 
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock
 from task_tracker_tui.core.models import Task, TaskTimer
 from task_tracker_tui.core.services import (
     CreateTaskService,
@@ -25,10 +25,10 @@ class TestFullTaskLifecycle:
     @pytest.mark.asyncio
     async def test_create_list_and_retrieve(self) -> None:
         """Test creating, listing, and retrieving tasks."""
-        repository = MagicMock()
+        repository = AsyncMock()
         all_tasks: list[Task] = []
         
-        def save_task(task: Task) -> None:
+        async def save_task(task: Task) -> None:
             # Check if task exists
             for i, t in enumerate(all_tasks):
                 if t.task_id == task.task_id:
@@ -109,9 +109,10 @@ class TestDataIntegrity:
         assert original.notes == "orig"
         assert original.timer.is_running is False
     
-    def test_service_preserves_data_fidelity(self) -> None:
+    @pytest.mark.asyncio
+    async def test_service_preserves_data_fidelity(self) -> None:
         """Test services preserve data through operations."""
-        repository = MagicMock()
+        repository = AsyncMock()
         original_notes = "Complex: Multi-line\nNotes\nWith\nContent"
         
         task = Task(
@@ -127,7 +128,7 @@ class TestDataIntegrity:
         # Update notes
         service = UpdateTaskNotesService(repository)
         request = UpdateTaskNotesRequest(task_id="id-123", notes="New notes")
-        service.execute(request)
+        await service.execute(request)
         
         # Verify other data unchanged
         assert task.title == "Original Title"
@@ -143,7 +144,7 @@ class TestErrorRecovery:
     @pytest.mark.asyncio
     async def test_get_all_with_corrupted_data(self) -> None:
         """Test GetAllTasksService handles various task states."""
-        repository = MagicMock()
+        repository = AsyncMock()
         
         # Mix of normal and edge case tasks
         task1 = Task(title="Normal", description="Desc", task_id="1", stage_uuid="s1")

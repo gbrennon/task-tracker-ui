@@ -10,7 +10,7 @@ class UpdateTaskNotesService:
         self.repository = repository
 
     async def execute(self, request: UpdateTaskNotesRequest) -> UpdateTaskNotesResponse:
-        task = self.repository.find_by_id(request.task_id)
+        task = await self.repository.find_by_id(request.task_id)
 
         if task is None:
             return UpdateTaskNotesResponse(
@@ -19,7 +19,7 @@ class UpdateTaskNotesService:
             )
 
         task.notes = request.notes
-        self.repository.save(task)
+        await self.repository.save(task)
 
         return UpdateTaskNotesResponse(
             success=True,

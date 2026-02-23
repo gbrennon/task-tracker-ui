@@ -11,9 +11,9 @@ class JsonTaskRepository:
     def __init__(self, json_file_storage: JsonFileStorage) -> None:
         self._json_file_storage = json_file_storage
 
-    def save(self, task: Task) -> None:
+    async def save(self, task: Task) -> None:
         """Save or update a task."""
-        all_tasks = self._load_all_tasks()
+        all_tasks = await self._load_all_tasks()
         task_dict = task.to_dict()
         updated = False
 
@@ -26,37 +26,37 @@ class JsonTaskRepository:
         if not updated:
             all_tasks.append(task_dict)
 
-        self._save_all_tasks(all_tasks)
+        await self._save_all_tasks(all_tasks)
 
-    def find_by_id(self, task_id: str) -> Optional[Task]:
+    async def find_by_id(self, task_id: str) -> Optional[Task]:
         """Find a task by its ID."""
-        all_tasks = self._load_all_tasks()
+        all_tasks = await self._load_all_tasks()
         for task_dict in all_tasks:
             if task_dict["task_id"] == task_id:
                 return Task.from_dict(task_dict)
         return None
 
-    def find_all(self) -> List[Task]:
+    async def find_all(self) -> List[Task]:
         """Get all tasks, sorted by creation date (newest first)."""
-        all_tasks = self._load_all_tasks()
+        all_tasks = await self._load_all_tasks()
         tasks = [Task.from_dict(data) for data in all_tasks]
         return sorted(tasks, key=lambda t: t.created_at, reverse=True)
 
-    def delete(self, task_id: str) -> None:
+    async def delete(self, task_id: str) -> None:
         """Delete a task by ID."""
-        all_tasks = self._load_all_tasks()
+        all_tasks = await self._load_all_tasks()
         filtered_tasks = [t for t in all_tasks if t["task_id"] != task_id]
-        self._save_all_tasks(filtered_tasks)
+        await self._save_all_tasks(filtered_tasks)
 
-    def _load_all_tasks(self) -> list[dict]:
+    async def _load_all_tasks(self) -> list[dict]:
         """Load all tasks from storage."""
-        data = self._json_file_storage.load()
+        data = await self._json_file_storage.load()
         # Handle both dict format (with task_id keys) and list format
         if isinstance(data, dict):
             return list(data.values()) if data else []
         return data if isinstance(data, list) else []
 
-    def _save_all_tasks(self, tasks: list[dict]) -> None:
+    async def _save_all_tasks(self, tasks: list[dict]) -> None:
         """Save all tasks to storage."""
         # Store as list for easier indexing and iteration
         self._json_file_storage._file_path.write_text(

@@ -6,5 +6,5 @@ class GetTaskService(GetTaskPort):
         self.repository = repository
 
     async def execute(self, request: GetTaskRequest) -> GetTaskResponse:
-        task = self.repository.find_by_id(request.task_id)
+        task = await self.repository.find_by_id(request.task_id)
         return GetTaskResponse(task=task)
