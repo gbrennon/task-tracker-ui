@@ -1,7 +1,7 @@
 """Tests for CreateTaskScreen."""
 
 import pytest
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, Mock, AsyncMock, patch
 import textual._context as textual_context
 
 
@@ -72,7 +72,8 @@ class TestCreateTaskScreenButtonHandlers:
         finally:
             textual_context.active_app.reset(token)
     
-    def test_handle_create_missing_task_id(self):
+    @pytest.mark.asyncio
+    async def test_handle_create_missing_task_id(self):
         """Test handle_create with missing task_id."""
         mock_app = MagicMock()
         mock_app.create_task_service = MagicMock()
@@ -99,14 +100,15 @@ class TestCreateTaskScreenButtonHandlers:
             
             screen.query_one = Mock(side_effect=query_side_effect)
             
-            screen.handle_create()
+            await screen.handle_create()
             
             mock_error.update.assert_called_once()
             mock_app.create_task_service.execute.assert_not_called()
         finally:
             textual_context.active_app.reset(token)
     
-    def test_handle_create_missing_stage_uuid(self):
+    @pytest.mark.asyncio
+    async def test_handle_create_missing_stage_uuid(self):
         """Test handle_create with missing stage_uuid."""
         mock_app = MagicMock()
         mock_app.create_task_service = MagicMock()
@@ -133,17 +135,19 @@ class TestCreateTaskScreenButtonHandlers:
             
             screen.query_one = Mock(side_effect=query_side_effect)
             
-            screen.handle_create()
+            await screen.handle_create()
             
             mock_error.update.assert_called_once()
             mock_app.create_task_service.execute.assert_not_called()
         finally:
             textual_context.active_app.reset(token)
     
-    def test_handle_create_success(self):
+    @pytest.mark.asyncio
+    async def test_handle_create_success(self):
         """Test handle_create with valid inputs."""
         mock_app = MagicMock()
-        mock_app.create_task_service = MagicMock()
+        # Make execute an async mock
+        mock_app.create_task_service.execute = AsyncMock()
         mock_app.pop_screen = Mock()
         mock_app.router = MagicMock()
         token = textual_context.active_app.set(mock_app)
@@ -167,7 +171,7 @@ class TestCreateTaskScreenButtonHandlers:
             
             screen.query_one = Mock(side_effect=query_side_effect)
             
-            screen.handle_create()
+            await screen.handle_create()
             
             mock_app.create_task_service.execute.assert_called_once()
             mock_app.pop_screen.assert_called_once()
@@ -175,7 +179,8 @@ class TestCreateTaskScreenButtonHandlers:
         finally:
             textual_context.active_app.reset(token)
     
-    def test_handle_create_with_whitespace(self):
+    @pytest.mark.asyncio
+    async def test_handle_create_with_whitespace(self):
         """Test handle_create with whitespace-only inputs."""
         mock_app = MagicMock()
         mock_app.create_task_service = MagicMock()
@@ -202,7 +207,7 @@ class TestCreateTaskScreenButtonHandlers:
             
             screen.query_one = Mock(side_effect=query_side_effect)
             
-            screen.handle_create()
+            await screen.handle_create()
             
             mock_error.update.assert_called()
             mock_app.create_task_service.execute.assert_not_called()

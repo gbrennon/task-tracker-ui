@@ -7,13 +7,13 @@ import pytest
 class TestAllImports:
     """Test importing all modules."""
     
-    def test_import_core_models(self):
+    def test_import_core_models(self) -> None:
         """Test importing core models."""
         from task_tracker_tui.core.models import Task, TaskTimer
         assert Task is not None
         assert TaskTimer is not None
     
-    def test_import_core_services(self):
+    def test_import_core_services(self) -> None:
         """Test importing core services."""
         from task_tracker_tui.core.services import (
             CreateTaskService,
@@ -30,7 +30,7 @@ class TestAllImports:
         assert CompleteTaskService is not None
         assert UpdateTaskNotesService is not None
     
-    def test_import_core_ports_protocols(self):
+    def test_import_core_ports_protocols(self) -> None:
         """Test importing core ports."""
         from task_tracker_tui.core.ports.task_repository import TaskRepository
         from task_tracker_tui.core.ports.complete_task_port import CompleteTaskRequest, CompleteTaskResponse
@@ -46,7 +46,7 @@ class TestAllImports:
         assert GetTaskRequest is not None
         assert GetAllTasksResponse is not None
     
-    def test_import_infrastructure(self):
+    def test_import_infrastructure(self) -> None:
         """Test importing infrastructure modules."""
         from task_tracker_tui.infrastructure.persistence.json_file_storage import JsonFileStorage
         from task_tracker_tui.infrastructure.persistence.json_task_repository import JsonTaskRepository
@@ -54,10 +54,10 @@ class TestAllImports:
         assert JsonFileStorage is not None
         assert JsonTaskRepository is not None
     
-    def test_import_presentation(self):
+    def test_import_presentation(self) -> None:
         """Test importing presentation modules."""
         from task_tracker_tui.presentation.router import Router, ScreenName
-        from task_tracker_tui.presentation.di import Container, create_composition_root
+        from task_tracker_tui.infrastructure import Container, create_composition_root
         from task_tracker_tui.presentation.task_tracker_app import TaskTrackerApp
         
         assert Router is not None
@@ -66,7 +66,7 @@ class TestAllImports:
         assert create_composition_root is not None
         assert TaskTrackerApp is not None
     
-    def test_import_presentation_components(self):
+    def test_import_presentation_components(self) -> None:
         """Test importing presentation components."""
         from task_tracker_tui.presentation.components.common_confirm import CommonConfirm
         from task_tracker_tui.presentation.components.confirm_dialog import ConfirmDialog
@@ -78,7 +78,7 @@ class TestAllImports:
         assert TaskActionBar is not None
         assert TaskTimerWidget is not None
     
-    def test_import_presentation_screens(self):
+    def test_import_presentation_screens(self) -> None:
         """Test importing presentation screens."""
         from task_tracker_tui.presentation.screens.home_screen import HomeScreen
         from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
@@ -96,7 +96,7 @@ class TestAllImports:
         assert CompleteTaskScreen is not None
         assert TaskSummaryScreen is not None
     
-    def test_import_main(self):
+    def test_import_main(self) -> None:
         """Test importing main entry point."""
         from task_tracker_tui import main
         assert callable(main)
@@ -106,7 +106,7 @@ class TestAllImports:
 class TestScreenNameEnum:
     """Test ScreenName enum."""
     
-    def test_screen_name_enum_members(self):
+    def test_screen_name_enum_members(self) -> None:
         """Test all ScreenName enum members."""
         from task_tracker_tui.presentation.router import ScreenName
         
@@ -118,7 +118,7 @@ class TestScreenNameEnum:
         assert ScreenName.COMPLETE_TASK.value == "complete_task"
         assert ScreenName.TASK_SUMMARY.value == "task_summary"
     
-    def test_screen_name_enum_count(self):
+    def test_screen_name_enum_count(self) -> None:
         """Test that all 7 screens are defined."""
         from task_tracker_tui.presentation.router import ScreenName
         

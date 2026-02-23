@@ -8,14 +8,18 @@ from unittest.mock import MagicMock, patch
 class TestMain:
     """Tests for __main__.py entry point."""
 
-    def test_main_imports(self):
+    def test_main_imports(self) -> None:
         """Test that main can be imported."""
         from task_tracker_tui.__main__ import main
         assert callable(main)
 
     @patch('task_tracker_tui.__main__.TaskTrackerApp')
     @patch('task_tracker_tui.__main__.create_composition_root')
-    def test_main_creates_app(self, mock_create_root, mock_app_class):
+    def test_main_creates_app(
+        self,
+        mock_create_root: MagicMock,
+        mock_app_class: MagicMock
+    ) -> None:
         """Test that main creates and runs the app."""
         from task_tracker_tui.__main__ import main
         
@@ -62,7 +66,11 @@ class TestMain:
 
     @patch('task_tracker_tui.__main__.TaskTrackerApp')
     @patch('task_tracker_tui.__main__.create_composition_root')
-    def test_main_resolves_all_services(self, mock_create_root, mock_app_class):
+    def test_main_resolves_all_services(
+        self,
+        mock_create_root: MagicMock,
+        mock_app_class: MagicMock
+    ) -> None:
         """Test that main resolves all required services."""
         from task_tracker_tui.__main__ import main
         

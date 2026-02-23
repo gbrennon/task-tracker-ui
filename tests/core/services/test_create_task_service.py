@@ -7,7 +7,7 @@ from task_tracker_tui.core.services.create_task_service import CreateTaskService
 
 
 @pytest.mark.asyncio
-async def test_create_task_service_execute_success():
+async def test_create_task_service_execute_success() -> None:
     # Arrange
     mock_repository = create_autospec(TaskRepository)
     service = CreateTaskService(mock_repository)
@@ -29,7 +29,7 @@ async def test_create_task_service_execute_success():
 
 
 @pytest.mark.asyncio
-async def test_create_task_service_execute_with_task_id_and_stage_uuid():
+async def test_create_task_service_execute_with_task_id_and_stage_uuid() -> None:
     # Arrange
     mock_repository = create_autospec(TaskRepository)
     service = CreateTaskService(mock_repository)

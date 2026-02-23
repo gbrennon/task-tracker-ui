@@ -31,6 +31,8 @@ class TaskTrackerApp(App):
 
     TITLE = "Task Tracker"
 
+    _router: Router
+
     def __init__(
         self,
         create_task_service,

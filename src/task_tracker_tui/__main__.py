@@ -2,7 +2,7 @@
 """Main entry point for the Transcript Review Task Tracker."""
 
 from task_tracker_tui.presentation import TaskTrackerApp
-from task_tracker_tui.presentation.di import create_composition_root
+from task_tracker_tui.infrastructure import create_composition_root
 
 
 def main():

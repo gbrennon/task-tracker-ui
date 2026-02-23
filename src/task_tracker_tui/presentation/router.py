@@ -1,9 +1,9 @@
 """Navigation/Routing system for screen management."""
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ScreenName(Enum):
+class ScreenName(StrEnum):
     """Enumeration of all available screens."""
     HOME = "home"
     CREATE_TASK = "create_task"

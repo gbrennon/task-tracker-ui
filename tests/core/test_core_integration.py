@@ -22,12 +22,13 @@ from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesRe
 class TestFullTaskLifecycle:
     """Test a full task lifecycle through all services."""
     
-    def test_create_list_and_retrieve(self):
+    @pytest.mark.asyncio
+    async def test_create_list_and_retrieve(self) -> None:
         """Test creating, listing, and retrieving tasks."""
         repository = MagicMock()
-        all_tasks = []
+        all_tasks: list[Task] = []
         
-        def save_task(task):
+        def save_task(task: Task) -> None:
             # Check if task exists
             for i, t in enumerate(all_tasks):
                 if t.task_id == task.task_id:
@@ -41,14 +42,14 @@ class TestFullTaskLifecycle:
         # Create service
         create_service = CreateTaskService(repository)
         request = CreateTaskRequest(title="Task1", description="Desc1", task_id="1", stage_uuid="s1")
-        response1 = create_service.execute(request)
+        response1 = await create_service.execute(request)
         
         request = CreateTaskRequest(title="Task2", description="Desc2", task_id="2", stage_uuid="s2")
-        response2 = create_service.execute(request)
+        response2 = await create_service.execute(request)
         
         # Get all
         get_all_service = GetAllTasksService(repository)
-        all_response = get_all_service.execute()
+        all_response = await get_all_service.execute()
         
         assert len(all_response.tasks) == 2
 
@@ -57,7 +58,7 @@ class TestFullTaskLifecycle:
 class TestConcurrentTaskOperations:
     """Test operations on multiple tasks simultaneously."""
     
-    def test_multiple_timers_independent(self):
+    def test_multiple_timers_independent(self) -> None:
         """Test that multiple task timers work independently."""
         task1 = Task(title="Task1", description="Desc1", task_id="1", stage_uuid="s1")
         task2 = Task(title="Task2", description="Desc2", task_id="2", stage_uuid="s2")
@@ -77,7 +78,7 @@ class TestConcurrentTaskOperations:
         assert task1.timer.is_running is False
         assert task2.timer.is_running is True
     
-    def test_completing_one_doesnt_affect_other(self):
+    def test_completing_one_doesnt_affect_other(self) -> None:
         """Test completing one task doesn't affect others."""
         task1 = Task(title="Task1", description="Desc1", task_id="1", stage_uuid="s1")
         task2 = Task(title="Task2", description="Desc2", task_id="2", stage_uuid="s2")
@@ -92,7 +93,7 @@ class TestConcurrentTaskOperations:
 class TestDataIntegrity:
     """Test data integrity across operations."""
     
-    def test_task_modifications_dont_affect_copies(self):
+    def test_task_modifications_dont_affect_copies(self) -> None:
         """Test that modifying one task doesn't affect copies."""
         original = Task(title="Test", description="Desc", task_id="1", stage_uuid="s1", notes="orig")
         
@@ -108,7 +109,7 @@ class TestDataIntegrity:
         assert original.notes == "orig"
         assert original.timer.is_running is False
     
-    def test_service_preserves_data_fidelity(self):
+    def test_service_preserves_data_fidelity(self) -> None:
         """Test services preserve data through operations."""
         repository = MagicMock()
         original_notes = "Complex: Multi-line\nNotes\nWith\nContent"
@@ -139,7 +140,8 @@ class TestDataIntegrity:
 class TestErrorRecovery:
     """Test error recovery scenarios."""
     
-    def test_get_all_with_corrupted_data(self):
+    @pytest.mark.asyncio
+    async def test_get_all_with_corrupted_data(self) -> None:
         """Test GetAllTasksService handles various task states."""
         repository = MagicMock()
         
@@ -154,7 +156,7 @@ class TestErrorRecovery:
         repository.find_all.return_value = [task1, task2, task3]
         
         service = GetAllTasksService(repository)
-        response = service.execute()
+        response = await service.execute()
         
         assert len(response.tasks) == 3
         assert response.tasks[0].is_completed() is True
@@ -166,7 +168,7 @@ class TestErrorRecovery:
 class TestTimerAccuracy:
     """Test timer behavior and state tracking."""
     
-    def test_elapsed_time_accumulates(self):
+    def test_elapsed_time_accumulates(self) -> None:
         """Test that elapsed time accumulates correctly."""
         task = Task(title="Test", description="Desc", task_id="1", stage_uuid="s1")
         
@@ -178,7 +180,7 @@ class TestTimerAccuracy:
             # After pause, elapsed should be >= initial
             assert task.timer.elapsed_minutes >= initial_elapsed
     
-    def test_completion_freezes_timer(self):
+    def test_completion_freezes_timer(self) -> None:
         """Test that completion stops timer."""
         task = Task(title="Test", description="Desc", task_id="1", stage_uuid="s1")
         

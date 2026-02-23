@@ -9,7 +9,7 @@ from task_tracker_tui.presentation.router import Router, ScreenName
 
 @pytest.mark.unit
 class TestTaskTrackerApp:
-    def test_app_init(self):
+    def test_app_init(self) -> None:
         """Test TaskTrackerApp initialization."""
         services = {
             'create': MagicMock(),
@@ -37,7 +37,7 @@ class TestTaskTrackerApp:
         assert app.update_task_notes_service == services['update_notes']
         assert app.router is None
     
-    def test_app_title(self):
+    def test_app_title(self) -> None:
         """Test that app has correct title."""
         app = TaskTrackerApp(
             create_task_service=MagicMock(),
@@ -50,7 +50,7 @@ class TestTaskTrackerApp:
         
         assert app.TITLE == "Task Tracker"
     
-    def test_app_has_css_paths(self):
+    def test_app_has_css_paths(self) -> None:
         """Test that app defines CSS paths."""
         app = TaskTrackerApp(
             create_task_service=MagicMock(),
@@ -65,7 +65,7 @@ class TestTaskTrackerApp:
         assert isinstance(app.CSS_PATH, list)
         assert len(app.CSS_PATH) > 0
     
-    def test_app_service_injection(self):
+    def test_app_service_injection(self) -> None:
         """Test that all services are properly injected."""
         mock_services = {
             'create': MagicMock(name='create_service'),
@@ -93,7 +93,7 @@ class TestTaskTrackerApp:
         assert app.complete_task_service is mock_services['complete']
         assert app.update_task_notes_service is mock_services['update_notes']
     
-    def test_app_router_none_at_init(self):
+    def test_app_router_none_at_init(self) -> None:
         """Test that router is None immediately after init."""
         app = TaskTrackerApp(
             create_task_service=MagicMock(),
@@ -106,7 +106,7 @@ class TestTaskTrackerApp:
         
         assert app.router is None
     
-    def test_app_multiple_instances(self):
+    def test_app_multiple_instances(self) -> None:
         """Test creating multiple app instances."""
         app1 = TaskTrackerApp(
             create_task_service=MagicMock(),
@@ -135,7 +135,7 @@ class TestTaskTrackerApp:
 class TestTaskTrackerAppOnMount:
     """Tests for TaskTrackerApp.on_mount initialization."""
     
-    def test_app_has_on_mount(self):
+    def test_app_has_on_mount(self) -> None:
         """Test that app has on_mount method."""
         app = TaskTrackerApp(
             create_task_service=MagicMock(),
@@ -147,7 +147,7 @@ class TestTaskTrackerAppOnMount:
         )
         assert hasattr(app, 'on_mount')
     
-    def test_app_on_mount_initializes_router(self):
+    def test_app_on_mount_initializes_router(self) -> None:
         """Test that on_mount creates router if it doesn't exist."""
         # This test verifies that on_mount method exists and can be called
         app = TaskTrackerApp(

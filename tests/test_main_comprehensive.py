@@ -68,7 +68,7 @@ class TestDependencyInjection:
     
     def test_container_singleton(self):
         """Test container can be instantiated."""
-        from task_tracker_tui.presentation.di import Container
+        from task_tracker_tui.infrastructure import Container
         
         c1 = Container()
         c2 = Container()
@@ -77,10 +77,10 @@ class TestDependencyInjection:
         assert c1 is not None
         assert c2 is not None
     
-    @patch('task_tracker_tui.presentation.di.JsonFileStorage')
+    @patch('task_tracker_tui.infrastructure.container.JsonFileStorage')
     def test_di_setup_pattern(self, mock_storage):
         """Test DI setup pattern."""
-        from task_tracker_tui.presentation.di import Container
+        from task_tracker_tui.infrastructure import Container
         
         container = Container()
         mock_repo = MagicMock()

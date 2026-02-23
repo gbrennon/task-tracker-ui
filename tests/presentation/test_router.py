@@ -8,7 +8,7 @@ from task_tracker_tui.presentation.router import Router, ScreenName
 
 @pytest.mark.unit
 class TestScreenName:
-    def test_all_screen_names_defined(self):
+    def test_all_screen_names_defined(self) -> None:
         """Test that all screen names are defined."""
         assert hasattr(ScreenName, 'HOME')
         assert hasattr(ScreenName, 'CREATE_TASK')
@@ -18,7 +18,7 @@ class TestScreenName:
         assert hasattr(ScreenName, 'COMPLETE_TASK')
         assert hasattr(ScreenName, 'TASK_SUMMARY')
     
-    def test_screen_name_values(self):
+    def test_screen_name_values(self) -> None:
         """Test screen name enum values."""
         assert ScreenName.HOME.value == "home"
         assert ScreenName.CREATE_TASK.value == "create_task"
@@ -28,7 +28,7 @@ class TestScreenName:
 
 @pytest.mark.unit
 class TestRouter:
-    def test_router_init(self):
+    def test_router_init(self) -> None:
         """Test Router initialization."""
         app = MagicMock()
         router = Router(app)
@@ -36,7 +36,7 @@ class TestRouter:
         assert router.app == app
         assert router._screen_registry == {}
     
-    def test_register_screen(self):
+    def test_register_screen(self) -> None:
         """Test registering a screen."""
         app = MagicMock()
         router = Router(app)
@@ -47,7 +47,7 @@ class TestRouter:
         assert ScreenName.HOME in router._screen_registry
         assert router._screen_registry[ScreenName.HOME] == screen_class
     
-    def test_register_multiple_screens(self):
+    def test_register_multiple_screens(self) -> None:
         """Test registering multiple screens."""
         app = MagicMock()
         router = Router(app)
@@ -65,7 +65,7 @@ class TestRouter:
         assert router._screen_registry[ScreenName.TASK_LIST] == task_list
         assert router._screen_registry[ScreenName.CREATE_TASK] == create_task
     
-    def test_navigate_to_without_kwargs(self):
+    def test_navigate_to_without_kwargs(self) -> None:
         """Test navigating to a screen without arguments."""
         app = MagicMock()
         router = Router(app)
@@ -80,7 +80,7 @@ class TestRouter:
         screen_class.assert_called_once_with()
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_navigate_to_with_kwargs(self):
+    def test_navigate_to_with_kwargs(self) -> None:
         """Test navigating to a screen with arguments."""
         app = MagicMock()
         router = Router(app)
@@ -95,7 +95,7 @@ class TestRouter:
         screen_class.assert_called_once_with(task_id="123")
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_navigate_to_unknown_screen_raises(self):
+    def test_navigate_to_unknown_screen_raises(self) -> None:
         """Test navigating to unregistered screen raises error."""
         app = MagicMock()
         router = Router(app)
@@ -103,7 +103,7 @@ class TestRouter:
         with pytest.raises(ValueError, match="Unknown screen"):
             router.navigate_to(ScreenName.HOME)
     
-    def test_push_screen_alias(self):
+    def test_push_screen_alias(self) -> None:
         """Test that push_screen is an alias for navigate_to."""
         app = MagicMock()
         router = Router(app)
@@ -118,7 +118,7 @@ class TestRouter:
         screen_class.assert_called_once_with(extra="arg")
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_pop_screen(self):
+    def test_pop_screen(self) -> None:
         """Test popping a screen."""
         app = MagicMock()
         router = Router(app)
@@ -127,7 +127,7 @@ class TestRouter:
         
         app.pop_screen.assert_called_once()
     
-    def test_switch_screen_without_kwargs(self):
+    def test_switch_screen_without_kwargs(self) -> None:
         """Test switching to a screen without arguments."""
         app = MagicMock()
         router = Router(app)
@@ -143,7 +143,7 @@ class TestRouter:
         app.pop_screen.assert_called_once()
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_switch_screen_with_kwargs(self):
+    def test_switch_screen_with_kwargs(self) -> None:
         """Test switching to a screen with arguments."""
         app = MagicMock()
         router = Router(app)
@@ -159,7 +159,7 @@ class TestRouter:
         app.pop_screen.assert_called_once()
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_switch_screen_handles_pop_error(self):
+    def test_switch_screen_handles_pop_error(self) -> None:
         """Test switch_screen handles RuntimeError when popping."""
         app = MagicMock()
         app.pop_screen.side_effect = RuntimeError("No screen to pop")
@@ -175,7 +175,7 @@ class TestRouter:
         
         app.push_screen.assert_called_once_with(screen_instance)
     
-    def test_switch_screen_unknown_screen_raises(self):
+    def test_switch_screen_unknown_screen_raises(self) -> None:
         """Test switch_screen with unknown screen raises error."""
         app = MagicMock()
         router = Router(app)
