@@ -37,7 +37,7 @@ async def test_create_and_retrieve_task():
     repository.find_by_id.return_value = created_task
     get_service = GetTaskService(repository)
     get_request = GetTaskRequest(task_id=created_task.task_id)
-    get_response = await get_service.get_task(get_request)
+    get_response = await get_service.execute(get_request)
     
     assert get_response.task is not None
     assert get_response.task.title == "New Task"
@@ -118,7 +118,7 @@ async def test_get_service_returns_none_for_missing():
     
     service = GetTaskService(repository)
     request = GetTaskRequest(task_id="missing")
-    response = await service.get_task(request)
+    response = await service.execute(request)
     
     assert response.task is None
 
@@ -161,6 +161,6 @@ async def test_service_calls_repository_find():
     
     service = GetTaskService(repository)
     request = GetTaskRequest(task_id="123")
-    await service.get_task(request)
+    await service.execute(request)
     
     repository.find_by_id.assert_called_once_with("123")

@@ -8,7 +8,3 @@ class GetTaskService(GetTaskPort):
     async def execute(self, request: GetTaskRequest) -> GetTaskResponse:
         task = self.repository.find_by_id(request.task_id)
         return GetTaskResponse(task=task)
-    
-    async def get_task(self, request: GetTaskRequest) -> GetTaskResponse:
-        """Alias for execute to match existing API."""
-        return await self.execute(request)

@@ -16,7 +16,7 @@ class TestGetTaskService:
         service = GetTaskService(mock_repository)
         request = GetTaskRequest(task_id="1")
 
-        response = await service.get_task(request)
+        response = await service.execute(request)
 
         assert response.task is not None
         assert response.task.task_id == "1"
@@ -30,7 +30,7 @@ class TestGetTaskService:
         service = GetTaskService(mock_repository)
         request = GetTaskRequest(task_id="999")
 
-        response = await service.get_task(request)
+        response = await service.execute(request)
 
         assert response.task is None
         mock_repository.find_by_id.assert_called_once_with("999")

@@ -221,7 +221,7 @@ async def test_get_existing_task():
     service = GetTaskService(repository)
     
     request = GetTaskRequest(task_id="123")
-    response = await service.get_task(request)
+    response = await service.execute(request)
     
     assert response.task is not None
     assert response.task.task_id == "123"
@@ -237,7 +237,7 @@ async def test_get_nonexistent_task():
     service = GetTaskService(repository)
     
     request = GetTaskRequest(task_id="nonexistent")
-    response = await service.get_task(request)
+    response = await service.execute(request)
     
     assert response.task is None
     repository.find_by_id.assert_called_with("nonexistent")

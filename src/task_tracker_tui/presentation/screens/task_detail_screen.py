@@ -77,7 +77,7 @@ class TaskDetailScreen(Screen):
         self.set_interval(0.25, self.update_display)
 
     async def update_display(self):
-        response = await self.app.get_task_service.get_task(
+        response = await self.app.get_task_service.execute(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task
