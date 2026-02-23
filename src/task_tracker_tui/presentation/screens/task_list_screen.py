@@ -30,13 +30,8 @@ class TaskListScreen(Screen):
     def on_task_list_widget_task_selected(self, message: TaskListWidget.TaskSelected) -> None:
         """Handle task selection from the widget."""
         task = message.task
-        # Use router to navigate instead of directly importing/creating screen
-        if self.app.router:
-            self.app.router.push_screen(ScreenName.TASK_DETAIL, task_id=task.task_id)
-        else:
-            # Fallback for when router is not initialized (shouldn't happen in normal flow)
-            from .task_detail_screen import TaskDetailScreen
-            self.app.push_screen(TaskDetailScreen(task.task_id))
+        # Navigate using router only - no direct screen dependencies
+        self.app.router.push_screen(ScreenName.TASK_DETAIL, task_id=task.task_id)
 
     def action_cursor_down(self):
         widget = self.query_one("#task_list", TaskListWidget)
@@ -64,7 +59,7 @@ class TaskListScreen(Screen):
     def action_quit(self):
         def on_confirm():
             self.app.pop_screen()
-        
+
         self.app.push_screen(
             CommonConfirm("Are you sure you want to quit?", on_confirm=on_confirm)
         )
