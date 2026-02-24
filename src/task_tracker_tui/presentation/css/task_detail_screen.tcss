@@ -1,6 +1,6 @@
 #detail-container {
     padding: 2 4;
-    height: 100%;
+    height: 1fr;
 }
 
 #task_details, #timer_display, #task_summary {

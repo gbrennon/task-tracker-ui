@@ -1,0 +1,9 @@
+#edit-notes-container {
+    padding: 2 4;
+    height: 100%;
+}
+
+#notes_input {
+    height: 10;
+    margin: 1 0;
+}

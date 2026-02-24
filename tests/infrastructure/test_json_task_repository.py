@@ -101,3 +101,66 @@ class TestJsonTaskRepository:
         # Newest should be first
         assert all_tasks[0].task_id == "2"
         assert all_tasks[1].task_id == "1"
+
+    @pytest.mark.asyncio
+    async def test_find_all_empty_repository(self, temp_json_file: Path) -> None:
+        """Test find_all on an empty repository returns empty list."""
+        storage = JsonFileStorage(temp_json_file)
+        repo = JsonTaskRepository(storage)
+
+        all_tasks = await repo.find_all()
+        assert all_tasks == []
+
+    @pytest.mark.asyncio
+    async def test_delete_non_existent_task_is_noop(self, temp_json_file: Path) -> None:
+        """Test deleting a task that does not exist raises no error."""
+        storage = JsonFileStorage(temp_json_file)
+        repo = JsonTaskRepository(storage)
+
+        task = Task(title="Keep", description="Desc", task_id="1", stage_uuid="uuid1")
+        await repo.save(task)
+
+        await repo.delete("does-not-exist")
+
+        all_tasks = await repo.find_all()
+        assert len(all_tasks) == 1
+
+    @pytest.mark.asyncio
+    async def test_load_all_tasks_handles_legacy_dict_format(self, temp_json_file: Path) -> None:
+        """Test _load_all_tasks handles old dict-keyed storage format."""
+        import json
+        task = Task(title="Legacy", description="Desc", task_id="legacy-1", stage_uuid="u")
+        legacy_data = {"legacy-1": task.to_dict()}
+        temp_json_file.write_text(json.dumps(legacy_data))
+
+        storage = JsonFileStorage(temp_json_file)
+        repo = JsonTaskRepository(storage)
+
+        all_tasks = await repo.find_all()
+        assert len(all_tasks) == 1
+        assert all_tasks[0].task_id == "legacy-1"
+
+    @pytest.mark.asyncio
+    async def test_load_all_tasks_handles_null_storage(self, temp_json_file: Path) -> None:
+        """Test _load_all_tasks returns empty list when storage is null/empty."""
+        import json
+        temp_json_file.write_text(json.dumps(None))
+
+        storage = JsonFileStorage(temp_json_file)
+        repo = JsonTaskRepository(storage)
+
+        all_tasks = await repo.find_all()
+        assert all_tasks == []
+
+    @pytest.mark.asyncio
+    async def test_save_preserves_notes(self, temp_json_file: Path) -> None:
+        """Test that saving a task preserves its notes field."""
+        storage = JsonFileStorage(temp_json_file)
+        repo = JsonTaskRepository(storage)
+
+        task = Task(title="With notes", description="Desc", task_id="n1", stage_uuid="u", notes="important note")
+        await repo.save(task)
+
+        found = await repo.find_by_id("n1")
+        assert found is not None
+        assert found.notes == "important note"

@@ -220,7 +220,7 @@ class TestTaskTrackerAppOnMountFull:
             mock_router = MagicMock()
             MockRouter.return_value = mock_router
             app.on_mount()
-            assert mock_router.register_screen.call_count == 7
+            assert mock_router.register_screen.call_count == 8
 
     def test_on_mount_registers_expected_screen_names(self):
         app = _make_app()

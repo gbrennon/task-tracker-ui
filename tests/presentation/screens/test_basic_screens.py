@@ -5,8 +5,6 @@ from unittest.mock import MagicMock, Mock, patch
 
 from task_tracker_tui.presentation.screens.home_screen import HomeScreen
 from task_tracker_tui.presentation.screens.task_summary_screen import TaskSummaryScreen
-from task_tracker_tui.presentation.screens.confirmation_screen import ConfirmationScreen
-
 
 @pytest.mark.unit
 class TestHomeScreen:
@@ -54,55 +52,6 @@ class TestTaskSummaryScreen:
         widgets = list(screen.compose())
         assert len(widgets) > 0
 
-
-@pytest.mark.unit
-class TestConfirmationScreen:
-    def test_confirmation_screen_init(self):
-        """Test ConfirmationScreen initialization."""
-        on_confirm = MagicMock()
-        screen = ConfirmationScreen(message="Test", on_confirm=on_confirm)
-        
-        assert screen.message == "Test"
-        assert screen.on_confirm == on_confirm
-    
-    def test_confirmation_screen_with_cancel(self):
-        """Test ConfirmationScreen with cancel callback."""
-        on_confirm = MagicMock()
-        on_cancel = MagicMock()
-        
-        screen = ConfirmationScreen(
-            message="Delete?",
-            on_confirm=on_confirm,
-            on_cancel=on_cancel
-        )
-        
-        assert screen.message == "Delete?"
-        assert screen.on_confirm == on_confirm
-        assert screen.on_cancel == on_cancel
-    
-    def test_confirmation_screen_compose(self):
-        """Test ConfirmationScreen compose creates widgets."""
-        screen = ConfirmationScreen(message="Confirm?", on_confirm=MagicMock())
-        widgets = list(screen.compose())
-        assert len(widgets) > 0
-    
-    def test_confirmation_screen_multiple_instances(self):
-        """Test multiple ConfirmationScreen instances."""
-        screen1 = ConfirmationScreen(message="First", on_confirm=MagicMock())
-        screen2 = ConfirmationScreen(message="Second", on_confirm=MagicMock())
-        
-        assert screen1.message == "First"
-        assert screen2.message == "Second"
-        assert screen1 is not screen2
-    
-    def test_confirmation_screen_without_cancel(self):
-        """Test ConfirmationScreen without cancel callback."""
-        on_confirm = MagicMock()
-        screen = ConfirmationScreen(message="Confirm", on_confirm=on_confirm)
-        
-        assert screen.on_cancel is None
-        widgets = list(screen.compose())
-        assert len(widgets) > 0
 
 
 @pytest.mark.unit

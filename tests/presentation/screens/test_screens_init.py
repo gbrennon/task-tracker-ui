@@ -10,7 +10,7 @@ from task_tracker_tui.presentation.screens.task_detail_screen import TaskDetailS
 from task_tracker_tui.presentation.screens.active_task_screen import ActiveTaskScreen
 from task_tracker_tui.presentation.screens.complete_task_screen import CompleteTaskScreen
 from task_tracker_tui.presentation.screens.task_summary_screen import TaskSummaryScreen
-from task_tracker_tui.presentation.screens.confirmation_screen import ConfirmationScreen
+
 
 
 @pytest.mark.unit
@@ -110,7 +110,7 @@ class TestActiveTaskScreen:
     def test_active_task_screen_init(self):
         mock_toggle = MagicMock()
         mock_get = MagicMock()
-        screen = ActiveTaskScreen(navigator=MagicMock(), toggle_task_timer_service=mock_toggle, get_task_service=mock_get, task_id="test-123")
+        screen = ActiveTaskScreen(navigator=MagicMock(), toggle_task_timer_service=mock_toggle, get_task_service=mock_get, update_task_notes_service=MagicMock(), task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_active_task_screen_has_bindings(self):
@@ -137,10 +137,3 @@ class TestTaskSummaryScreen:
         assert screen.task_summary == "Summary"
 
 
-@pytest.mark.unit
-class TestConfirmationScreen:
-    def test_confirmation_screen_init(self):
-        on_confirm = MagicMock()
-        screen = ConfirmationScreen(message="Test", on_confirm=on_confirm)
-        assert screen.message == "Test"
-        assert screen.on_confirm == on_confirm

@@ -12,6 +12,7 @@ class ScreenName(StrEnum):
     ACTIVE_TASK = "active_task"
     COMPLETE_TASK = "complete_task"
     TASK_SUMMARY = "task_summary"
+    EDIT_NOTES = "edit_notes"
 
 
 class Router:
@@ -34,9 +35,10 @@ class Router:
             ScreenName.CREATE_TASK: ['navigator', 'create_task_service'],
             ScreenName.TASK_LIST: ['navigator', 'get_all_tasks_service'],
             ScreenName.TASK_DETAIL: ['navigator', 'get_task_service'],
-            ScreenName.ACTIVE_TASK: ['navigator', 'toggle_task_timer_service', 'get_task_service'],
+            ScreenName.ACTIVE_TASK: ['navigator', 'toggle_task_timer_service', 'get_task_service', 'update_task_notes_service'],
             ScreenName.COMPLETE_TASK: ['navigator', 'get_task_service', 'update_task_notes_service', 'complete_task_service'],
             ScreenName.TASK_SUMMARY: ['navigator'],
+            ScreenName.EDIT_NOTES: ['navigator', 'get_task_service', 'update_task_notes_service'],
         }
 
     def register_screen(self, name: ScreenName, screen_class):

@@ -1,6 +1,6 @@
 from textual.binding import Binding
 from textual.widgets import Header, Footer, Static, Button, Label
-from textual.containers import Container, Horizontal
+from textual.containers import VerticalScroll, Horizontal
 from textual import on
 
 from task_tracker_tui.core.ports import NavigatorPort
@@ -31,7 +31,7 @@ class TaskDetailScreen(AppScreen):
 
     def compose(self):
         yield Header()
-        yield Container(
+        yield VerticalScroll(
             Static("[bold]Task Details[/bold]\n", id="title"),
             Label("Task ID:"),
             Static(id="field_task_id", classes="readonly-field"),
@@ -65,8 +65,8 @@ class TaskDetailScreen(AppScreen):
         task = response.task
         if not task:
             return
-        self.query_one("#field_task_id", Static).update(task.task_id)
-        self.query_one("#field_stage_uuid", Static).update(task.stage_uuid)
+        self.query_one("#field_task_id", Static).update(task.task_id or "")
+        self.query_one("#field_stage_uuid", Static).update(task.stage_uuid or "")
         self.query_one("#field_created", Static).update(
             task.created_at.strftime("%Y-%m-%d %H:%M:%S")
         )
@@ -88,6 +88,12 @@ class TaskDetailScreen(AppScreen):
         self.query_one("#field_notes", Static).update(
             task.notes if task.notes else "[dim]No notes[/dim]"
         )
+
+    def action_scroll_down(self):
+        self.query_one("#detail-container", VerticalScroll).scroll_down()
+
+    def action_scroll_up(self):
+        self.query_one("#detail-container", VerticalScroll).scroll_up()
 
     @on(Button.Pressed, "#back_btn")
     def handle_back(self):

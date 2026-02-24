@@ -10,7 +10,6 @@ from task_tracker_tui.presentation.components.confirm_dialog import ConfirmDialo
 from task_tracker_tui.presentation.router import Router, ScreenName
 from task_tracker_tui.presentation.screens.home_screen import HomeScreen
 from task_tracker_tui.presentation.screens.task_summary_screen import TaskSummaryScreen
-from task_tracker_tui.presentation.screens.confirmation_screen import ConfirmationScreen
 
 
 @pytest.mark.unit
@@ -137,24 +136,5 @@ class TestScreenInitialization:
             screen = TaskSummaryScreen(navigator=MagicMock(), task_summary=summary)
             assert screen.task_summary == summary
     
-    def test_confirmation_screen_callback_variants(self):
-        """Test ConfirmationScreen with various callback combinations."""
-        # Only on_confirm
-        s1 = ConfirmationScreen(
-            message="Confirm?",
-            on_confirm=MagicMock()
-        )
-        assert s1.on_cancel is None
-        
-        # Both callbacks
-        s2 = ConfirmationScreen(
-            message="Confirm?",
-            on_confirm=MagicMock(),
-            on_cancel=MagicMock()
-        )
-        assert s2.on_confirm is not None
-        assert s2.on_cancel is not None
-        
-        # No callbacks
-        s3 = ConfirmationScreen(message="Confirm?", on_confirm=None)
-        assert s3.on_confirm is None
+
+

@@ -96,6 +96,75 @@ class TestCommonConfirm:
 
 
 @pytest.mark.unit
+class TestCommonConfirmHandlers:
+    """Test async event handlers for yes/no buttons."""
+
+    @pytest.mark.asyncio
+    async def test_handle_yes_calls_sync_on_confirm(self):
+        on_confirm = MagicMock(return_value=None)
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", on_confirm=on_confirm, dismiss_fn=dismiss_fn)
+
+        await dialog.handle_yes()
+
+        on_confirm.assert_called_once()
+        dismiss_fn.assert_called_once_with(True)
+
+    @pytest.mark.asyncio
+    async def test_handle_yes_awaits_async_on_confirm(self):
+        async def async_confirm():
+            pass
+
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", on_confirm=async_confirm, dismiss_fn=dismiss_fn)
+
+        await dialog.handle_yes()
+
+        dismiss_fn.assert_called_once_with(True)
+
+    @pytest.mark.asyncio
+    async def test_handle_yes_with_no_callback_still_dismisses(self):
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", dismiss_fn=dismiss_fn)
+
+        await dialog.handle_yes()
+
+        dismiss_fn.assert_called_once_with(True)
+
+    @pytest.mark.asyncio
+    async def test_handle_no_calls_sync_on_cancel(self):
+        on_cancel = MagicMock(return_value=None)
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", on_cancel=on_cancel, dismiss_fn=dismiss_fn)
+
+        await dialog.handle_no()
+
+        on_cancel.assert_called_once()
+        dismiss_fn.assert_called_once_with(False)
+
+    @pytest.mark.asyncio
+    async def test_handle_no_awaits_async_on_cancel(self):
+        async def async_cancel():
+            pass
+
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", on_cancel=async_cancel, dismiss_fn=dismiss_fn)
+
+        await dialog.handle_no()
+
+        dismiss_fn.assert_called_once_with(False)
+
+    @pytest.mark.asyncio
+    async def test_handle_no_with_no_callback_still_dismisses(self):
+        dismiss_fn = MagicMock()
+        dialog = CommonConfirm(message="Test", dismiss_fn=dismiss_fn)
+
+        await dialog.handle_no()
+
+        dismiss_fn.assert_called_once_with(False)
+
+
+@pytest.mark.unit
 class TestCommonConfirmCompose:
     """Test CommonConfirm compose functionality."""
     

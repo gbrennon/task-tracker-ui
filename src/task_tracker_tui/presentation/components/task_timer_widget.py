@@ -35,6 +35,7 @@ class TaskTimerWidget(Static):
             return
         self.current_task = task
         status = "[cyan]▶ Running[/cyan]" if task.timer.is_running else "[yellow]⏸ Paused[/yellow]"
+        notes_line = f"[bold]Notes:[/bold] {task.notes}\n" if task.notes else ""
         display = (
             f"[bold cyan]⏱  Active Task[/bold cyan]\n\n"
             f"[bold]Task ID:[/bold] {task.task_id}\n"
@@ -42,6 +43,7 @@ class TaskTimerWidget(Static):
             f"[bold]Started:[/bold] {task.created_at.strftime('%Y-%m-%d %H:%M:%S')}\n"
             f"[bold]Status:[/bold] {status}\n\n"
             f"[bold yellow]{task.timer.format_elapsed()}[/bold yellow] minutes\n"
+            f"{notes_line}"
         )
         self.query_one("#timer_display", Static).update(display)
         self.post_message(self.Updated())

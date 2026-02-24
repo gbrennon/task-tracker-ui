@@ -8,6 +8,7 @@ from task_tracker_tui.core.ports.toggle_task_timer_port import (
     ToggleTaskTimerRequest,
 )
 from task_tracker_tui.core.ports.get_task_port import GetTaskRequest, GetTaskPort
+from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesPort
 from ..components.task_timer_widget import TaskTimerWidget
 from ..components.task_action_bar import TaskActionBar
 from .app_screen import AppScreen
@@ -19,6 +20,7 @@ class ActiveTaskScreen(AppScreen):
     BINDINGS = [
         Binding("p", "toggle_pause", "Pause/Resume"),
         Binding("c", "complete", "Complete"),
+        Binding("n", "edit_notes", "Notes [n]"),
         Binding("b", "back_to_menu", "Back [b]"),
     ]
 
@@ -27,12 +29,14 @@ class ActiveTaskScreen(AppScreen):
         navigator: NavigatorPort,
         toggle_task_timer_service: ToggleTaskTimerPort,
         get_task_service: GetTaskPort,
+        update_task_notes_service: UpdateTaskNotesPort,
         task_id: str | None = None,
         **kwargs
     ):
         super().__init__(navigator=navigator, **kwargs)
         self.get_task_service = get_task_service
         self.toggle_task_timer_service = toggle_task_timer_service
+        self.update_task_notes_service = update_task_notes_service
         self.task_id = task_id
 
     async def _fetch_task(self):
@@ -67,7 +71,11 @@ class ActiveTaskScreen(AppScreen):
             )
             await self.timer_widget.update_display()
 
-        self.run_worker(_do_toggle())
+        self.run_worker(_do_toggle)
+
+    def _on_edit_notes(self):
+        """Handle edit notes navigation."""
+        self.navigator.navigate_to("edit_notes", task_id=self.task_id)
 
     def _on_complete(self):
         """Handle complete from action bar."""
@@ -116,6 +124,9 @@ class ActiveTaskScreen(AppScreen):
         self.current_task = self.timer_widget.current_task
         if self.current_task:
             self.action_bar.update_button_state(self.current_task.timer.is_running)
+
+    def action_edit_notes(self):
+        self._on_edit_notes()
 
     def action_toggle_pause(self):
         self._on_pause_resume()

@@ -17,12 +17,13 @@ from datetime import datetime
 def mock_task():
     """Create a mock task for testing."""
     return Task(
+        title="Test Task",
+        description="Test description",
         task_id="task-123",
         stage_uuid="stage-456",
         timer=TaskTimer(
             started_at=datetime.now(),
             paused_at=None,
-            paused_duration=0,
         ),
         notes="Test notes",
         created_at=datetime.now(),
@@ -125,3 +126,91 @@ class TestTaskTimerWidgetEdgeCases:
         assert widget.current_task is None
         assert widget.task_id is None
         assert widget.get_task_service is None
+
+
+class TestTaskTimerWidgetUpdateDisplay:
+    """Test update_display method."""
+
+    @pytest.mark.asyncio
+    async def test_update_display_returns_early_when_no_task_id(self):
+        widget = TaskTimerWidget()
+        # Should not raise, just return immediately
+        await widget.update_display()
+        assert widget.current_task is None
+
+    @pytest.mark.asyncio
+    async def test_update_display_returns_early_when_task_not_found(self):
+        service = AsyncMock()
+        service.execute.return_value = MagicMock(task=None)
+        widget = TaskTimerWidget(task_id="t1", get_task_service=service)
+        await widget.update_display()
+        assert widget.current_task is None
+
+    @pytest.mark.asyncio
+    async def test_update_display_sets_current_task(self, mock_task, mock_get_task_service):
+        mock_get_task_service.execute.return_value = MagicMock(task=mock_task)
+        widget = TaskTimerWidget(task_id="task-123", get_task_service=mock_get_task_service)
+        mock_static = MagicMock()
+        widget.query_one = MagicMock(return_value=mock_static)
+        widget.post_message = MagicMock()
+
+        await widget.update_display()
+
+        assert widget.current_task is mock_task
+        mock_static.update.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_update_display_posts_updated_message(self, mock_task, mock_get_task_service):
+        mock_get_task_service.execute.return_value = MagicMock(task=mock_task)
+        widget = TaskTimerWidget(task_id="task-123", get_task_service=mock_get_task_service)
+        widget.query_one = MagicMock(return_value=MagicMock())
+        widget.post_message = MagicMock()
+
+        await widget.update_display()
+
+        widget.post_message.assert_called_once()
+        assert isinstance(widget.post_message.call_args[0][0], TaskTimerWidget.Updated)
+
+    @pytest.mark.asyncio
+    async def test_update_display_includes_notes_when_present(self, mock_task, mock_get_task_service):
+        mock_task.notes = "important note"
+        mock_get_task_service.execute.return_value = MagicMock(task=mock_task)
+        widget = TaskTimerWidget(task_id="task-123", get_task_service=mock_get_task_service)
+        captured = {}
+        mock_static = MagicMock()
+        mock_static.update.side_effect = lambda text: captured.update({"text": text})
+        widget.query_one = MagicMock(return_value=mock_static)
+        widget.post_message = MagicMock()
+
+        await widget.update_display()
+
+        assert "important note" in captured["text"]
+
+    @pytest.mark.asyncio
+    async def test_update_display_no_notes_line_when_empty(self, mock_get_task_service):
+        task = Task(task_id="t1", stage_uuid="s1", title="T", description="", notes="")
+        mock_get_task_service.execute.return_value = MagicMock(task=task)
+        widget = TaskTimerWidget(task_id="t1", get_task_service=mock_get_task_service)
+        captured = {}
+        mock_static = MagicMock()
+        mock_static.update.side_effect = lambda text: captured.update({"text": text})
+        widget.query_one = MagicMock(return_value=mock_static)
+        widget.post_message = MagicMock()
+
+        await widget.update_display()
+
+        assert "Notes:" not in captured.get("text", "")
+
+
+class TestTaskTimerWidgetOnMount:
+    """Test on_mount method."""
+
+    def test_on_mount_calls_update_display_and_set_interval(self):
+        widget = TaskTimerWidget(task_id="t1")
+        widget.update_display = MagicMock()
+        widget.set_interval = MagicMock()
+
+        widget.on_mount()
+
+        widget.update_display.assert_called_once()
+        widget.set_interval.assert_called_once_with(0.25, widget.update_display)

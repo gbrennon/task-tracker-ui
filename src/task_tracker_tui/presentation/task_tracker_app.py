@@ -8,7 +8,8 @@ from task_tracker_tui.presentation.screens import (
     TaskDetailScreen,
     ActiveTaskScreen,
     CompleteTaskScreen,
-    TaskSummaryScreen
+    TaskSummaryScreen,
+    EditNotesScreen
 )
 from task_tracker_tui.presentation.router import Router, ScreenName
 from task_tracker_tui.presentation.messages import NavigateTo, PopScreen, PushScreen, ExitApp
@@ -34,6 +35,7 @@ class TaskTrackerApp(App):
         Path(__file__).parent / "css/create_task_screen.tcss",
         Path(__file__).parent / "css/active_task_screen.tcss",
         Path(__file__).parent / "css/complete_task_screen.tcss",
+        Path(__file__).parent / "css/edit_notes_screen.tcss",
         Path(__file__).parent / "css/task_timer_widget.tcss",
         Path(__file__).parent / "css/task_action_bar.tcss",
     ]
@@ -81,6 +83,7 @@ class TaskTrackerApp(App):
         self.router.register_screen(ScreenName.ACTIVE_TASK, ActiveTaskScreen)
         self.router.register_screen(ScreenName.COMPLETE_TASK, CompleteTaskScreen)
         self.router.register_screen(ScreenName.TASK_SUMMARY, TaskSummaryScreen)
+        self.router.register_screen(ScreenName.EDIT_NOTES, EditNotesScreen)
 
         # Show home screen with proper navigator injection
         self.push_screen(HomeScreen(navigator=self.navigator, get_all_tasks_service=self.get_all_tasks_service))

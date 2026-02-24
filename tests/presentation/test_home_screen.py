@@ -112,3 +112,47 @@ class TestHomeScreenNewTaskGuard:
         screen.navigator.navigate_to.assert_called_once_with(
             "active_task", task_id="ongoing-task"
         )
+
+
+@pytest.mark.unit
+class TestHomeScreenActionTask:
+    """Tests for action_task method (covers lines 59-63)."""
+
+    @pytest.mark.asyncio
+    async def test_action_task_navigates_to_create_task_when_no_active(self):
+        screen = _make_screen(tasks=[])
+        await screen.action_task()
+        screen.navigator.navigate_to.assert_called_once_with("create_task")
+
+    @pytest.mark.asyncio
+    async def test_action_task_navigates_to_active_task_when_one_exists(self):
+        task = Task(title="T", description="", task_id="active-99", stage_uuid="s1")
+        # not completed → counts as active
+        screen = _make_screen(tasks=[task])
+        await screen.action_task()
+        screen.navigator.navigate_to.assert_called_once_with("active_task", task_id="active-99")
+
+    @pytest.mark.asyncio
+    async def test_action_task_skips_completed_tasks(self):
+        completed = Task(title="Done", description="", task_id="done-1", stage_uuid="s1")
+        completed.complete()
+        screen = _make_screen(tasks=[completed])
+        await screen.action_task()
+        screen.navigator.navigate_to.assert_called_once_with("create_task")
+
+
+@pytest.mark.unit
+class TestHomeScreenActionQuit:
+    """Tests for action_quit method (covers lines 69-76)."""
+
+    def test_action_quit_pushes_modal(self):
+        screen = _make_screen()
+        screen.action_quit()
+        screen.navigator.push_modal.assert_called_once()
+
+    def test_action_quit_pushes_common_confirm_instance(self):
+        from task_tracker_tui.presentation.components.common_confirm import CommonConfirm
+        screen = _make_screen()
+        screen.action_quit()
+        modal = screen.navigator.push_modal.call_args[0][0]
+        assert isinstance(modal, CommonConfirm)
