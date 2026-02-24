@@ -32,6 +32,7 @@ show_missing = true
 skip_covered = false
 exclude_lines = [
     "if __name__ == .__main__.:",
+    "^\\s+\\.\\.\\.$",
 ]
 
 [dependency-groups]
