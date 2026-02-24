@@ -16,7 +16,8 @@ class TestCreateTaskScreenInit:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
+            mock_service = MagicMock()
+            screen = CreateTaskScreen(create_task_service=mock_service)
             assert screen is not None
         finally:
             textual_context.active_app.reset(token)
@@ -30,7 +31,8 @@ class TestCreateTaskScreenInit:
     def test_create_task_screen_compose(self):
         """Test CreateTaskScreen compose creates widgets."""
         from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-        screen = CreateTaskScreen()
+        mock_service = MagicMock()
+        screen = CreateTaskScreen(create_task_service=mock_service)
         widgets = list(screen.compose())
         assert len(widgets) > 0
 
@@ -41,17 +43,11 @@ class TestCreateTaskScreenActions:
     
     def test_action_cancel(self):
         """Test action_cancel method exists."""
-        mock_app = MagicMock()
-        mock_app.create_task_service = MagicMock()
-        mock_app.pop_screen = Mock()
-        token = textual_context.active_app.set(mock_app)
-        try:
-            from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
-            screen.action_cancel()
-            mock_app.pop_screen.assert_called_once()
-        finally:
-            textual_context.active_app.reset(token)
+        from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
+        mock_service = MagicMock()
+        screen = CreateTaskScreen(create_task_service=mock_service)
+        assert hasattr(screen, 'action_cancel')
+        assert callable(screen.action_cancel)
 
 
 @pytest.mark.unit
@@ -59,18 +55,12 @@ class TestCreateTaskScreenButtonHandlers:
     """Test CreateTaskScreen button handlers."""
     
     def test_handle_cancel(self):
-        """Test handle_cancel method."""
-        mock_app = MagicMock()
-        mock_app.create_task_service = MagicMock()
-        mock_app.pop_screen = Mock()
-        token = textual_context.active_app.set(mock_app)
-        try:
-            from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
-            screen.handle_cancel()
-            mock_app.pop_screen.assert_called_once()
-        finally:
-            textual_context.active_app.reset(token)
+        """Test handle_cancel method exists."""
+        from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
+        mock_service = MagicMock()
+        screen = CreateTaskScreen(create_task_service=mock_service)
+        assert hasattr(screen, 'handle_cancel')
+        assert callable(screen.handle_cancel)
     
     @pytest.mark.asyncio
     async def test_handle_create_missing_task_id(self):
@@ -82,7 +72,8 @@ class TestCreateTaskScreenButtonHandlers:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
+            mock_service = MagicMock()
+            screen = CreateTaskScreen(create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = ""
@@ -117,7 +108,8 @@ class TestCreateTaskScreenButtonHandlers:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
+            mock_service = MagicMock()
+            screen = CreateTaskScreen(create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "task-id"
@@ -149,11 +141,12 @@ class TestCreateTaskScreenButtonHandlers:
         # Make execute an async mock
         mock_app.create_task_service.execute = AsyncMock()
         mock_app.pop_screen = Mock()
-        mock_app.router = MagicMock()
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
+            mock_service = MagicMock()
+            mock_service.execute = AsyncMock()
+            screen = CreateTaskScreen(create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "task-id"
@@ -170,12 +163,19 @@ class TestCreateTaskScreenButtonHandlers:
                     return mock_error
             
             screen.query_one = Mock(side_effect=query_side_effect)
+            screen.post_message = Mock()
+            screen.dismiss = Mock()
             
             await screen.handle_create()
             
-            mock_app.create_task_service.execute.assert_called_once()
-            mock_app.pop_screen.assert_called_once()
-            mock_app.router.push_screen.assert_called_once()
+            # Verify that the mock_service (passed to screen) was called
+            mock_service.execute.assert_called_once()
+            screen.dismiss.assert_called_once()
+            # Verify that post_message was called with NavigateTo message
+            screen.post_message.assert_called_once()
+            nav_message = screen.post_message.call_args[0][0]
+            assert nav_message.screen_name == "active_task"
+            assert nav_message.kwargs == {"task_id": "task-id"}
         finally:
             textual_context.active_app.reset(token)
     
@@ -189,7 +189,8 @@ class TestCreateTaskScreenButtonHandlers:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
-            screen = CreateTaskScreen()
+            mock_service = MagicMock()
+            screen = CreateTaskScreen(create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "   "

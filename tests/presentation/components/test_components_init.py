@@ -82,11 +82,13 @@ class TestTaskTimerWidget:
         assert widget.current_task is None
 
     def test_task_timer_widget_init_with_task_id(self):
-        widget = TaskTimerWidget(task_id="test-123")
+        mock_service = MagicMock()
+        widget = TaskTimerWidget(task_id="test-123", get_task_service=mock_service)
         assert widget.task_id == "test-123"
 
     def test_task_timer_widget_has_compose(self):
-        widget = TaskTimerWidget()
+        mock_service = MagicMock()
+        widget = TaskTimerWidget(get_task_service=mock_service)
         assert hasattr(widget, 'compose')
 
     def test_task_timer_widget_has_updated_message(self):

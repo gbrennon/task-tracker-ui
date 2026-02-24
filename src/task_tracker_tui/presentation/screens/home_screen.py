@@ -1,12 +1,15 @@
-from textual.screen import Screen
+import asyncio
+
 from textual.binding import Binding
-from textual.widgets import Button, Header, Footer, Static
-from textual.containers import Container, Horizontal
+from textual.widgets import Header, Footer, Static
+from textual.containers import Container
 
+from task_tracker_tui.core.ports import NavigatorPort
+from .app_screen import AppScreen
 from ..components.common_confirm import CommonConfirm
-from ..router import ScreenName
 
-class HomeScreen(Screen):
+
+class HomeScreen(AppScreen):
     """Home screen with instructions and menu."""
 
     BINDINGS = [
@@ -14,6 +17,9 @@ class HomeScreen(Screen):
         Binding("l", "list_tasks", "List Tasks"),
         Binding("q", "quit", "Quit"),
     ]
+
+    def __init__(self, navigator: NavigatorPort, **kwargs):
+        super().__init__(navigator=navigator, **kwargs)
 
     def compose(self):
         yield Header()
@@ -42,21 +48,17 @@ class HomeScreen(Screen):
         yield Footer()
 
     def action_new_task(self):
-        self.app.router.push_screen(ScreenName.CREATE_TASK)
+        self.navigator.navigate_to("create_task")
 
     def action_list_tasks(self):
-        self.app.router.push_screen(ScreenName.TASK_LIST)
+        self.navigator.navigate_to("task_list")
 
     def action_quit(self):
-        def do_quit():
-            self.app.exit()
-        self.app.push_screen(
-            CommonConfirm(
-                "Are you sure you want to quit?",
-                on_confirm=do_quit,
-                on_cancel=None,
-                yes_label="Yes",
-                no_label="No"
-            )
-        )
+        async def do_quit():
+            self.navigator.exit_application()
 
+        async def on_confirm():
+            await do_quit()
+
+        confirm = CommonConfirm("Are you sure you want to quit?", on_confirm=on_confirm)
+        self.navigator.push_modal(confirm)

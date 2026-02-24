@@ -2,20 +2,29 @@ from textual.containers import (
     Container,
     Horizontal,
 )
-from textual.screen import Screen
 from textual.binding import Binding
 from textual.widgets import Header, Footer, Static, Button, Input, Label
 from textual import on
 
-from task_tracker_tui.core.ports.create_task_port import CreateTaskRequest
-from ..router import ScreenName
+from task_tracker_tui.core.ports import NavigatorPort
+from task_tracker_tui.core.ports.create_task_port import CreateTaskRequest, CreateTaskPort
+from .app_screen import AppScreen
 
-class CreateTaskScreen(Screen):
+class CreateTaskScreen(AppScreen):
     """Screen for creating a new task."""
 
     BINDINGS = [
         Binding("escape", "cancel", "Cancel"),
     ]
+
+    def __init__(
+        self,
+        navigator: NavigatorPort,
+        create_task_service: CreateTaskPort,
+        **kwargs
+    ):
+        super().__init__(navigator=navigator, **kwargs)
+        self.create_task_service = create_task_service
 
     def compose(self):
         yield Header()
@@ -44,25 +53,29 @@ class CreateTaskScreen(Screen):
         task_id = self.query_one("#task_id", Input).value.strip()
         stage_uuid = self.query_one("#stage_uuid", Input).value.strip()
         error_widget = self.query_one("#error", Static)
+
         if not task_id:
             error_widget.update("[red]Task ID is required![/red]")
             return
         if not stage_uuid:
             error_widget.update("[red]Stage UUID is required![/red]")
             return
+
         request = CreateTaskRequest(
             title=task_id,
             description="",
             task_id=task_id,
             stage_uuid=stage_uuid,
         )
-        response = await self.app.create_task_service.execute(request)
-        self.app.pop_screen()
-        self.app.router.push_screen(ScreenName.ACTIVE_TASK, task_id=task_id)
+
+        response = await self.create_task_service.execute(request)
+
+        self.dismiss()
+        self.navigator.navigate_to("active_task", task_id=task_id)
 
     @on(Button.Pressed, "#cancel_btn")
     def handle_cancel(self):
-        self.app.pop_screen()
+        self.dismiss()
 
     def action_cancel(self):
-        self.app.pop_screen()
+        self.dismiss()

@@ -31,15 +31,18 @@ class TestRouter:
     def test_router_init(self) -> None:
         """Test Router initialization."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         
         assert router.app == app
+        assert router.navigator == navigator
         assert router._screen_registry == {}
     
     def test_register_screen(self) -> None:
         """Test registering a screen."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         screen_class = MagicMock()
         
         router.register_screen(ScreenName.HOME, screen_class)
@@ -50,7 +53,8 @@ class TestRouter:
     def test_register_multiple_screens(self) -> None:
         """Test registering multiple screens."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         
         home_screen = MagicMock()
         task_list = MagicMock()
@@ -68,7 +72,16 @@ class TestRouter:
     def test_navigate_to_without_kwargs(self) -> None:
         """Test navigating to a screen without arguments."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        # Mock services on the app
+        app.create_task_service = MagicMock()
+        app.get_task_service = MagicMock()
+        app.get_all_tasks_service = MagicMock()
+        app.toggle_task_timer_service = MagicMock()
+        app.complete_task_service = MagicMock()
+        app.update_task_notes_service = MagicMock()
+        
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -77,13 +90,27 @@ class TestRouter:
         router.register_screen(ScreenName.HOME, screen_class)
         router.navigate_to(ScreenName.HOME)
         
-        screen_class.assert_called_once_with()
+        # HOME screen should be called with navigator only
+        screen_class.assert_called_once()
+        call_kwargs = screen_class.call_args[1]
+        assert call_kwargs['navigator'] == navigator
+        assert 'create_task_service' not in call_kwargs
+        assert 'get_task_service' not in call_kwargs
         app.push_screen.assert_called_once_with(screen_instance)
     
     def test_navigate_to_with_kwargs(self) -> None:
         """Test navigating to a screen with arguments."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        # Mock services on the app
+        app.create_task_service = MagicMock()
+        app.get_task_service = MagicMock()
+        app.get_all_tasks_service = MagicMock()
+        app.toggle_task_timer_service = MagicMock()
+        app.complete_task_service = MagicMock()
+        app.update_task_notes_service = MagicMock()
+        
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -92,13 +119,21 @@ class TestRouter:
         router.register_screen(ScreenName.TASK_DETAIL, screen_class)
         router.navigate_to(ScreenName.TASK_DETAIL, task_id="123")
         
-        screen_class.assert_called_once_with(task_id="123")
+        # Screen should be called with navigator, services and kwargs
+        screen_class.assert_called_once()
+        call_kwargs = screen_class.call_args[1]
+        assert call_kwargs['navigator'] == navigator
+        assert call_kwargs['task_id'] == "123"
+        assert 'get_task_service' in call_kwargs
+        assert 'toggle_task_timer_service' in call_kwargs
+        assert 'create_task_service' not in call_kwargs
         app.push_screen.assert_called_once_with(screen_instance)
     
     def test_navigate_to_unknown_screen_raises(self) -> None:
         """Test navigating to unregistered screen raises error."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         
         with pytest.raises(ValueError, match="Unknown screen"):
             router.navigate_to(ScreenName.HOME)
@@ -106,7 +141,16 @@ class TestRouter:
     def test_push_screen_alias(self) -> None:
         """Test that push_screen is an alias for navigate_to."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        # Mock services on the app
+        app.create_task_service = MagicMock()
+        app.get_task_service = MagicMock()
+        app.get_all_tasks_service = MagicMock()
+        app.toggle_task_timer_service = MagicMock()
+        app.complete_task_service = MagicMock()
+        app.update_task_notes_service = MagicMock()
+        
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -115,13 +159,19 @@ class TestRouter:
         router.register_screen(ScreenName.HOME, screen_class)
         router.push_screen(ScreenName.HOME, extra="arg")
         
-        screen_class.assert_called_once_with(extra="arg")
+        # Screen should be called with navigator, services and kwargs
+        screen_class.assert_called_once()
+        call_kwargs = screen_class.call_args[1]
+        assert call_kwargs['navigator'] == navigator
+        assert call_kwargs['extra'] == "arg"
+        assert 'create_task_service' not in call_kwargs
         app.push_screen.assert_called_once_with(screen_instance)
     
     def test_pop_screen(self) -> None:
         """Test popping a screen."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         
         router.pop_screen()
         
@@ -130,7 +180,16 @@ class TestRouter:
     def test_switch_screen_without_kwargs(self) -> None:
         """Test switching to a screen without arguments."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        # Mock services on the app
+        app.create_task_service = MagicMock()
+        app.get_task_service = MagicMock()
+        app.get_all_tasks_service = MagicMock()
+        app.toggle_task_timer_service = MagicMock()
+        app.complete_task_service = MagicMock()
+        app.update_task_notes_service = MagicMock()
+        
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -139,14 +198,27 @@ class TestRouter:
         router.register_screen(ScreenName.HOME, screen_class)
         router.switch_screen(ScreenName.HOME)
         
-        screen_class.assert_called_once_with()
+        # Screen should be called with navigator and services
+        screen_class.assert_called_once()
+        call_kwargs = screen_class.call_args[1]
+        assert call_kwargs['navigator'] == navigator
+        assert 'create_task_service' not in call_kwargs
         app.pop_screen.assert_called_once()
         app.push_screen.assert_called_once_with(screen_instance)
     
     def test_switch_screen_with_kwargs(self) -> None:
         """Test switching to a screen with arguments."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        # Mock services on the app
+        app.create_task_service = MagicMock()
+        app.get_task_service = MagicMock()
+        app.get_all_tasks_service = MagicMock()
+        app.toggle_task_timer_service = MagicMock()
+        app.complete_task_service = MagicMock()
+        app.update_task_notes_service = MagicMock()
+        
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -155,15 +227,23 @@ class TestRouter:
         router.register_screen(ScreenName.TASK_DETAIL, screen_class)
         router.switch_screen(ScreenName.TASK_DETAIL, task_id="456")
         
-        screen_class.assert_called_once_with(task_id="456")
+        # Screen should be called with navigator, services and kwargs
+        screen_class.assert_called_once()
+        call_kwargs = screen_class.call_args[1]
+        assert call_kwargs['navigator'] == navigator
+        assert call_kwargs['task_id'] == "456"
+        assert 'get_task_service' in call_kwargs
+        assert 'toggle_task_timer_service' in call_kwargs
+        assert 'create_task_service' not in call_kwargs
         app.pop_screen.assert_called_once()
         app.push_screen.assert_called_once_with(screen_instance)
     
     def test_switch_screen_handles_pop_error(self) -> None:
         """Test switch_screen handles RuntimeError when popping."""
         app = MagicMock()
+        navigator = MagicMock()
         app.pop_screen.side_effect = RuntimeError("No screen to pop")
-        router = Router(app)
+        router = Router(app, navigator)
         
         screen_class = MagicMock()
         screen_instance = MagicMock()
@@ -178,7 +258,8 @@ class TestRouter:
     def test_switch_screen_unknown_screen_raises(self) -> None:
         """Test switch_screen with unknown screen raises error."""
         app = MagicMock()
-        router = Router(app)
+        navigator = MagicMock()
+        router = Router(app, navigator)
         
         with pytest.raises(ValueError, match="Unknown screen"):
             router.switch_screen(ScreenName.HOME)

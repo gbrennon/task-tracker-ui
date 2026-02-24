@@ -38,65 +38,81 @@ class TestHomeScreen:
 @pytest.mark.unit
 class TestCreateTaskScreen:
     def test_create_task_screen_init(self):
-        screen = CreateTaskScreen()
+        mock_service = MagicMock()
+        screen = CreateTaskScreen(create_task_service=mock_service)
         assert screen is not None
 
     def test_create_task_screen_has_bindings(self):
         assert hasattr(CreateTaskScreen, 'BINDINGS')
 
     def test_action_cancel_exists(self):
-        screen = CreateTaskScreen()
+        mock_service = MagicMock()
+        screen = CreateTaskScreen(create_task_service=mock_service)
         assert hasattr(screen, 'action_cancel')
 
 
 @pytest.mark.unit
 class TestTaskListScreen:
     def test_task_list_screen_init(self):
-        screen = TaskListScreen()
+        mock_service = MagicMock()
+        screen = TaskListScreen(get_all_tasks_service=mock_service)
         assert screen is not None
 
     def test_task_list_screen_has_bindings(self):
         assert hasattr(TaskListScreen, 'BINDINGS')
 
     def test_action_select_exists(self):
-        screen = TaskListScreen()
+        mock_service = MagicMock()
+        screen = TaskListScreen(get_all_tasks_service=mock_service)
         assert hasattr(screen, 'action_select')
 
     def test_action_back_exists(self):
-        screen = TaskListScreen()
+        mock_service = MagicMock()
+        screen = TaskListScreen(get_all_tasks_service=mock_service)
         assert hasattr(screen, 'action_back')
 
     def test_action_quit_exists(self):
-        screen = TaskListScreen()
+        mock_service = MagicMock()
+        screen = TaskListScreen(get_all_tasks_service=mock_service)
         assert hasattr(screen, 'action_quit')
 
 
 @pytest.mark.unit
 class TestTaskDetailScreen:
     def test_task_detail_screen_init(self):
-        screen = TaskDetailScreen(task_id="test-123")
+        mock_get = MagicMock()
+        mock_toggle = MagicMock()
+        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_task_detail_screen_default_init(self):
-        screen = TaskDetailScreen()
+        mock_get = MagicMock()
+        mock_toggle = MagicMock()
+        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
         assert screen.task_id is None
 
     def test_task_detail_screen_has_bindings(self):
         assert hasattr(TaskDetailScreen, 'BINDINGS')
 
     def test_action_back_exists(self):
-        screen = TaskDetailScreen()
+        mock_get = MagicMock()
+        mock_toggle = MagicMock()
+        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
         assert hasattr(screen, 'action_back')
 
     def test_action_quit_exists(self):
-        screen = TaskDetailScreen()
+        mock_get = MagicMock()
+        mock_toggle = MagicMock()
+        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
         assert hasattr(screen, 'action_quit')
 
 
 @pytest.mark.unit
 class TestActiveTaskScreen:
     def test_active_task_screen_init(self):
-        screen = ActiveTaskScreen(task_id="test-123")
+        mock_toggle = MagicMock()
+        mock_get = MagicMock()
+        screen = ActiveTaskScreen(toggle_task_timer_service=mock_toggle, get_task_service=mock_get, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_active_task_screen_has_bindings(self):
@@ -106,7 +122,10 @@ class TestActiveTaskScreen:
 @pytest.mark.unit
 class TestCompleteTaskScreen:
     def test_complete_task_screen_init(self):
-        screen = CompleteTaskScreen(task_id="test-123")
+        mock_get = MagicMock()
+        mock_update = MagicMock()
+        mock_complete = MagicMock()
+        screen = CompleteTaskScreen(get_task_service=mock_get, update_task_notes_service=mock_update, complete_task_service=mock_complete, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_complete_task_screen_has_bindings(self):

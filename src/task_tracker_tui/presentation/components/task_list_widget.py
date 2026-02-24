@@ -6,6 +6,7 @@ from textual.message import Message
 from textual.containers import Container, Vertical
 
 from task_tracker_tui.core.models import Task
+from task_tracker_tui.core.ports.get_all_tasks_port import GetAllTasksPort
 
 
 class TaskListWidget(Vertical):
@@ -18,8 +19,9 @@ class TaskListWidget(Vertical):
             super().__init__()
             self.task = task
 
-    def __init__(self, **kwargs):
+    def __init__(self, get_all_tasks_service: GetAllTasksPort, **kwargs):
         super().__init__(**kwargs)
+        self.get_all_tasks_service = get_all_tasks_service
         self.tasks: list[Task] = []
 
     def compose(self) -> ComposeResult:
@@ -33,7 +35,7 @@ class TaskListWidget(Vertical):
 
     async def load_tasks(self) -> None:
         """Load all tasks from service and populate the table."""
-        response = await self.app.get_all_tasks_service.execute()
+        response = await self.get_all_tasks_service.execute()
         self.tasks = response.tasks
         self._populate_table()
 

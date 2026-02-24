@@ -1,4 +1,3 @@
-from textual.screen import Screen
 from textual.binding import Binding
 from textual.widgets import Header, Footer, Static, Button, Label
 from textual.containers import (
@@ -7,13 +6,14 @@ from textual.containers import (
 )
 from textual import on
 
-from task_tracker_tui.core.ports.get_task_port import GetTaskRequest
-from task_tracker_tui.core.ports.toggle_task_timer_port import ToggleTaskTimerRequest
-from ..router import ScreenName
+from task_tracker_tui.core.ports import NavigatorPort
+from task_tracker_tui.core.ports.get_task_port import GetTaskRequest, GetTaskPort
+from task_tracker_tui.core.ports.toggle_task_timer_port import ToggleTaskTimerRequest, ToggleTaskTimerPort
 from ..components.common_confirm import CommonConfirm
+from .app_screen import AppScreen
 
 
-class TaskDetailScreen(Screen):
+class TaskDetailScreen(AppScreen):
     """Screen showing task details in read-only form."""
 
     BINDINGS = [
@@ -27,22 +27,24 @@ class TaskDetailScreen(Screen):
         Binding("k", "scroll_up", "Up", show=False),
     ]
 
-    def action_scroll_down(self):
-        self.scroll_down()
-
-    def action_scroll_up(self):
-        self.scroll_up()
+    def __init__(
+        self,
+        navigator: NavigatorPort,
+        get_task_service: GetTaskPort,
+        toggle_task_timer_service: ToggleTaskTimerPort,
+        task_id: str | None = None,
+        **kwargs
+    ):
+        super().__init__(navigator=navigator, **kwargs)
+        self.get_task_service = get_task_service
+        self.toggle_task_timer_service = toggle_task_timer_service
+        self.task_id = task_id
 
     def action_h(self):
         self.focus_previous()
 
     def action_l(self):
         self.focus_next()
-
-
-    def __init__(self, task_id: str = None):
-        super().__init__()
-        self.task_id = task_id
 
     def compose(self):
         yield Header()
@@ -77,7 +79,7 @@ class TaskDetailScreen(Screen):
         self.set_interval(0.25, self.update_display)
 
     async def update_display(self):
-        response = await self.app.get_task_service.execute(
+        response = await self.get_task_service.execute(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task
@@ -126,36 +128,27 @@ class TaskDetailScreen(Screen):
     def handle_pause(self):
         if not hasattr(self, 'current_task') or self.current_task.is_completed():
             return
-        if self.current_task.timer.is_running:
-            async def do_toggle():
-                await self.app.toggle_task_timer_service.execute(
-                    ToggleTaskTimerRequest(task_id=self.task_id)
-                )
-                await self.update_display()
-            from ..components.common_confirm import CommonConfirm
-            self.app.push_screen(
-                CommonConfirm("Pause this task?", on_confirm=do_toggle)
+        
+        async def on_confirm():
+            await self.toggle_task_timer_service.execute(
+                ToggleTaskTimerRequest(task_id=self.task_id)
             )
-        else:
-            async def do_toggle():
-                await self.app.toggle_task_timer_service.execute(
-                    ToggleTaskTimerRequest(task_id=self.task_id)
-                )
-                await self.update_display()
-            from ..components.common_confirm import CommonConfirm
-            self.app.push_screen(
-                CommonConfirm("Resume this task?", on_confirm=do_toggle)
-            )
+            await self.update_display()
+
+        action = "Pause" if self.current_task.timer.is_running else "Resume"
+        message_text = f"{action} this task?"
+        confirm = CommonConfirm(message_text, on_confirm=on_confirm)
+        self.navigator.push_modal(confirm)
 
     @on(Button.Pressed, "#complete_btn")
     def handle_complete(self):
         if not hasattr(self, 'current_task') or self.current_task.is_completed():
             return
-        self.app.router.push_screen(ScreenName.COMPLETE_TASK, task_id=self.task_id)
+        self.navigator.navigate_to("complete_task", task_id=self.task_id)
 
     @on(Button.Pressed, "#back_btn")
     def handle_back(self):
-        self.app.pop_screen()
+        self.navigator.pop_current_screen()
 
     def action_toggle_pause(self):
         pause_btn = self.query_one("#pause_btn", Button)
@@ -168,11 +161,11 @@ class TaskDetailScreen(Screen):
             self.handle_complete()
 
     def action_back(self):
-        self.app.pop_screen()
+        self.navigator.pop_current_screen()
 
     def action_quit(self):
-        def confirm_quit():
-            self.app.exit()
-        self.app.push_screen(
-            CommonConfirm("Are you sure you want to quit?", on_confirm=confirm_quit)
-        )
+        async def do_quit():
+            self.navigator.exit_application()
+        
+        confirm = CommonConfirm("Are you sure you want to quit?", on_confirm=do_quit)
+        self.navigator.push_modal(confirm)

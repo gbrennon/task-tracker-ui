@@ -11,6 +11,15 @@ from task_tracker_tui.presentation.screens import (
     TaskSummaryScreen
 )
 from task_tracker_tui.presentation.router import Router, ScreenName
+from task_tracker_tui.presentation.messages import NavigateTo, PopScreen, PushScreen, ExitApp
+from task_tracker_tui.presentation.navigation import PresentationNavigator
+
+
+class AppNavigator(PresentationNavigator):
+    """Navigator that uses app's post_message (instead of screen's)."""
+    
+    def __init__(self, app):
+        self.screen = app  # Use app instead of screen
 
 
 class TaskTrackerApp(App):
@@ -31,7 +40,8 @@ class TaskTrackerApp(App):
 
     TITLE = "Task Tracker"
 
-    _router: Router
+    router: Router | None
+    navigator: AppNavigator | None
 
     def __init__(
         self,
@@ -49,12 +59,19 @@ class TaskTrackerApp(App):
         self.toggle_task_timer_service = toggle_task_timer_service
         self.complete_task_service = complete_task_service
         self.update_task_notes_service = update_task_notes_service
+
+        # Router and Navigator are initialized in on_mount
         self.router = None
+        self.navigator = None
 
     def on_mount(self) -> None:
         """Initialize router and show home screen when app starts."""
-        # Initialize router
-        self.router = Router(self)
+
+        # Initialize navigator with app instance (app has post_message)
+        self.navigator = AppNavigator(self)
+        
+        # Initialize router with navigator
+        self.router = Router(self, self.navigator)
 
         # Register all screens
         self.router.register_screen(ScreenName.HOME, HomeScreen)
@@ -65,5 +82,22 @@ class TaskTrackerApp(App):
         self.router.register_screen(ScreenName.COMPLETE_TASK, CompleteTaskScreen)
         self.router.register_screen(ScreenName.TASK_SUMMARY, TaskSummaryScreen)
 
-        # Show home screen
-        self.push_screen(HomeScreen())
+        # Show home screen with proper navigator injection
+        self.push_screen(HomeScreen(navigator=self.navigator))
+
+    def on_navigate_to(self, message: NavigateTo) -> None:
+        """Handle navigation requests from screens."""
+        if self.router is not None:
+            self.router.push_screen(message.screen_name, **message.kwargs)
+
+    def on_pop_screen(self, message: PopScreen) -> None:
+        """Handle pop screen requests from screens."""
+        self.pop_screen()
+
+    def on_push_screen(self, message: PushScreen) -> None:
+        """Handle push screen requests from screens."""
+        self.push_screen(message.screen)
+
+    def on_exit_app(self, message: ExitApp) -> None:
+        """Handle exit app requests from screens."""
+        self.exit()

@@ -18,7 +18,8 @@ class TestTaskListScreenInit:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.task_list_screen import TaskListScreen
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             assert screen is not None
         finally:
             textual_context.active_app.reset(token)
@@ -32,7 +33,8 @@ class TestTaskListScreenInit:
     def test_task_list_screen_compose(self):
         """Test TaskListScreen compose creates widgets."""
         from task_tracker_tui.presentation.screens.task_list_screen import TaskListScreen
-        screen = TaskListScreen()
+        mock_service = MagicMock()
+        screen = TaskListScreen(get_all_tasks_service=mock_service)
         widgets = list(screen.compose())
         assert len(widgets) > 0
 
@@ -50,7 +52,8 @@ class TestTaskListScreenActions:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             
             mock_widget = MagicMock()
             with patch.object(screen, 'query_one', return_value=mock_widget):
@@ -69,7 +72,8 @@ class TestTaskListScreenActions:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             
             mock_widget = MagicMock()
             with patch.object(screen, 'query_one', return_value=mock_widget):
@@ -89,7 +93,8 @@ class TestTaskListScreenActions:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             mock_widget = MagicMock(spec=TaskListWidget)
             
             with patch.object(screen, 'query_one', return_value=mock_widget):
@@ -108,7 +113,8 @@ class TestTaskListScreenActions:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             mock_widget = MagicMock(spec=TaskListWidget)
             
             with patch.object(screen, 'query_one', return_value=mock_widget):
@@ -131,7 +137,8 @@ class TestTaskListScreenKeyEvents:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             screen.action_select = Mock()
             
             mock_event = MagicMock()
@@ -151,7 +158,8 @@ class TestTaskListScreenKeyEvents:
         mock_app.get_all_tasks_service.execute.return_value = MagicMock(tasks=[])
         token = textual_context.active_app.set(mock_app)
         try:
-            screen = TaskListScreen()
+            mock_service = MagicMock()
+            screen = TaskListScreen(get_all_tasks_service=mock_service)
             screen.action_back = Mock()
             
             mock_event = MagicMock()

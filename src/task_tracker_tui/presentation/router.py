@@ -17,14 +17,51 @@ class ScreenName(StrEnum):
 class Router:
     """Central navigation router for the application."""
 
-    def __init__(self, app):
-        """Initialize router with app reference."""
+    def __init__(self, app, navigator):
+        """Initialize router with app reference and navigator.
+        
+        Args:
+            app: The Textual app instance
+            navigator: The NavigatorPort implementation
+        """
         self.app = app
+        self.navigator = navigator
         self._screen_registry = {}
+        
+        # Map screen names to their required service parameters
+        self._screen_services_map = {
+            ScreenName.HOME: ['navigator'],
+            ScreenName.CREATE_TASK: ['navigator', 'create_task_service'],
+            ScreenName.TASK_LIST: ['navigator', 'get_all_tasks_service'],
+            ScreenName.TASK_DETAIL: ['navigator', 'get_task_service', 'toggle_task_timer_service'],
+            ScreenName.ACTIVE_TASK: ['navigator', 'toggle_task_timer_service', 'get_task_service'],
+            ScreenName.COMPLETE_TASK: ['navigator', 'get_task_service', 'update_task_notes_service', 'complete_task_service'],
+            ScreenName.TASK_SUMMARY: ['navigator'],
+        }
 
     def register_screen(self, name: ScreenName, screen_class):
         """Register a screen class for a route."""
         self._screen_registry[name] = screen_class
+
+    def _get_screen_services(self, screen_name: ScreenName):
+        """Extract only the required services for a specific screen."""
+        services = {}
+        required = self._screen_services_map.get(screen_name, [])
+        
+        all_services = {
+            'navigator': self.navigator,
+            'create_task_service': self.app.create_task_service,
+            'get_task_service': self.app.get_task_service,
+            'get_all_tasks_service': self.app.get_all_tasks_service,
+            'toggle_task_timer_service': self.app.toggle_task_timer_service,
+            'complete_task_service': self.app.complete_task_service,
+            'update_task_notes_service': self.app.update_task_notes_service,
+        }
+        
+        for service_name in required:
+            services[service_name] = all_services[service_name]
+        
+        return services
 
     def navigate_to(self, screen_name: ScreenName, **kwargs):
         """Navigate to a screen by name.
@@ -37,7 +74,8 @@ class Router:
             raise ValueError(f"Unknown screen: {screen_name}")
 
         screen_class = self._screen_registry[screen_name]
-        screen = screen_class(**kwargs) if kwargs else screen_class()
+        services = self._get_screen_services(screen_name)
+        screen = screen_class(**services, **kwargs) if kwargs else screen_class(**services)
         self.app.push_screen(screen)
 
     def push_screen(self, screen_name: ScreenName, **kwargs):
@@ -54,11 +92,13 @@ class Router:
             raise ValueError(f"Unknown screen: {screen_name}")
 
         screen_class = self._screen_registry[screen_name]
-        screen = screen_class(**kwargs) if kwargs else screen_class()
+        services = self._get_screen_services(screen_name)
+        screen = screen_class(**services, **kwargs) if kwargs else screen_class(**services)
 
         try:
             self.app.pop_screen()
         except RuntimeError:
             # No screen to pop
             pass
-        self.app.push_screen(screen)
+        finally:
+            self.app.push_screen(screen)

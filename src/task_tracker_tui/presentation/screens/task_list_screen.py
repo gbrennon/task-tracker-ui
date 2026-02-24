@@ -1,13 +1,14 @@
-from textual.screen import Screen
 from textual.binding import Binding
 from textual.widgets import Header, Footer
 from textual.containers import Container
 
-from ..components.common_confirm import CommonConfirm
+from task_tracker_tui.core.ports import NavigatorPort
+from task_tracker_tui.core.ports.get_all_tasks_port import GetAllTasksPort
 from ..components.task_list_widget import TaskListWidget
-from ..router import ScreenName
+from ..components.common_confirm import CommonConfirm
+from .app_screen import AppScreen
 
-class TaskListScreen(Screen):
+class TaskListScreen(AppScreen):
     """Screen showing all tasks."""
 
     BINDINGS = [
@@ -19,10 +20,19 @@ class TaskListScreen(Screen):
         Binding("q", "quit", "Quit [q]"),
     ]
 
+    def __init__(
+        self,
+        navigator: NavigatorPort,
+        get_all_tasks_service: GetAllTasksPort,
+        **kwargs
+    ):
+        super().__init__(navigator=navigator, **kwargs)
+        self.get_all_tasks_service = get_all_tasks_service
+
     def compose(self):
         yield Header()
         yield Container(
-            TaskListWidget(id="task_list"),
+            TaskListWidget(get_all_tasks_service=self.get_all_tasks_service, id="task_list"),
             id="list-container"
         )
         yield Footer()
@@ -30,8 +40,8 @@ class TaskListScreen(Screen):
     def on_task_list_widget_task_selected(self, message: TaskListWidget.TaskSelected) -> None:
         """Handle task selection from the widget."""
         task = message.task
-        # Navigate using router only - no direct screen dependencies
-        self.app.router.push_screen(ScreenName.TASK_DETAIL, task_id=task.task_id)
+        # Emit navigation message instead of navigating directly
+        self.navigator.navigate_to("task_detail", task_id=task.task_id)
 
     def action_cursor_down(self):
         widget = self.query_one("#task_list", TaskListWidget)
@@ -42,7 +52,7 @@ class TaskListScreen(Screen):
         widget.action_cursor_up()
 
     def action_back(self):
-        self.app.pop_screen()
+        self.navigator.pop_current_screen()
 
     def on_key(self, event):
         if event.key == "b":
@@ -57,10 +67,8 @@ class TaskListScreen(Screen):
         widget.action_select()
 
     def action_quit(self):
-        def on_confirm():
-            self.app.pop_screen()
+        async def on_confirm():
+            self.navigator.pop_current_screen()
 
-        self.app.push_screen(
-            CommonConfirm("Are you sure you want to quit?", on_confirm=on_confirm)
-        )
-
+        confirm = CommonConfirm("Are you sure you want to quit?", on_confirm=on_confirm)
+        self.navigator.push_modal(confirm)

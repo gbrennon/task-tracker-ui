@@ -3,7 +3,7 @@ from textual import on
 from textual.app import ComposeResult
 from textual.message import Message
 
-from task_tracker_tui.core.ports.get_task_port import GetTaskRequest
+from task_tracker_tui.core.ports.get_task_port import GetTaskRequest, GetTaskPort
 
 
 class TaskTimerWidget(Static):
@@ -13,9 +13,10 @@ class TaskTimerWidget(Static):
         """Message emitted when the timer display is updated."""
         pass
 
-    def __init__(self, task_id: str = None, **kwargs):
+    def __init__(self, task_id: str | None = None, get_task_service: GetTaskPort | None = None, **kwargs):
         super().__init__(**kwargs)
         self.task_id = task_id
+        self.get_task_service = get_task_service
         self.current_task = None
 
     def compose(self) -> ComposeResult:
@@ -26,7 +27,7 @@ class TaskTimerWidget(Static):
         if not self.task_id:
             return
 
-        response = await self.app.get_task_service.execute(
+        response = await self.get_task_service.execute(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task

@@ -1,4 +1,3 @@
-from textual.screen import Screen
 from textual.binding import Binding
 from textual.widgets import Header, Footer, Static, Button, Label, TextArea
 from textual.containers import (
@@ -7,21 +6,33 @@ from textual.containers import (
 )
 from textual import on
 
-from task_tracker_tui.core.ports.complete_task_port import CompleteTaskRequest
-from task_tracker_tui.core.ports.get_task_port import GetTaskRequest
-from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesRequest
-from ..router import ScreenName
+from task_tracker_tui.core.ports import NavigatorPort
+from task_tracker_tui.core.ports.complete_task_port import CompleteTaskRequest, CompleteTaskPort
+from task_tracker_tui.core.ports.get_task_port import GetTaskRequest, GetTaskPort
+from task_tracker_tui.core.ports.update_task_notes_port import UpdateTaskNotesRequest, UpdateTaskNotesPort
+from .app_screen import AppScreen
 
 
-class CompleteTaskScreen(Screen):
+class CompleteTaskScreen(AppScreen):
     """Screen for completing a task with notes."""
 
     BINDINGS = [
         Binding("escape", "cancel", "Cancel"),
     ]
 
-    def __init__(self, task_id: str = None):
-        super().__init__()
+    def __init__(
+        self,
+        navigator: NavigatorPort,
+        get_task_service: GetTaskPort,
+        update_task_notes_service: UpdateTaskNotesPort,
+        complete_task_service: CompleteTaskPort,
+        task_id: str | None = None,
+        **kwargs
+    ):
+        super().__init__(navigator=navigator, **kwargs)
+        self.get_task_service = get_task_service
+        self.complete_task_service = complete_task_service
+        self.update_task_notes_service = update_task_notes_service
         self.task_id = task_id
 
     def compose(self):
@@ -42,7 +53,7 @@ class CompleteTaskScreen(Screen):
         yield Footer()
 
     async def on_mount(self):
-        response = await self.app.get_task_service.execute(
+        response = await self.get_task_service.execute(
             GetTaskRequest(task_id=self.task_id)
         )
         task = response.task
@@ -61,19 +72,18 @@ class CompleteTaskScreen(Screen):
     async def handle_complete(self):
         notes = self.query_one("#notes_input", TextArea).text.strip()
         if notes:
-            await self.app.update_task_notes_service.execute(
+            await self.update_task_notes_service.execute(
                 UpdateTaskNotesRequest(task_id=self.task_id, notes=notes)
             )
-        await self.app.complete_task_service.execute(
+        await self.complete_task_service.execute(
             CompleteTaskRequest(task_id=self.task_id)
         )
-        self.app.pop_screen()
-        self.app.pop_screen()
-        self.app.router.push_screen(ScreenName.TASK_DETAIL, task_id=self.task_id)
+        self.dismiss()
+        self.navigator.navigate_to("task_detail", task_id=self.task_id)
 
     @on(Button.Pressed, "#cancel_btn")
     def handle_cancel(self):
-        self.app.pop_screen()
+        self.dismiss()
 
     def action_cancel(self):
-        self.app.pop_screen()
+        self.dismiss()

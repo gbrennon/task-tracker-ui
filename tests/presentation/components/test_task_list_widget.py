@@ -14,18 +14,21 @@ class TestTaskListWidgetInit:
 
     def test_task_list_widget_init(self):
         """Test TaskListWidget can be initialized."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         assert widget is not None
         assert widget.tasks == []
 
     def test_task_list_widget_init_with_id(self):
         """Test TaskListWidget can be initialized with id."""
-        widget = TaskListWidget(id="my_task_list")
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service, id="my_task_list")
         assert widget.id == "my_task_list"
 
     def test_task_list_widget_compose(self):
         """Test TaskListWidget compose creates child widgets."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         children = list(widget.compose())
         assert len(children) == 2  # Static title + DataTable
 
@@ -61,14 +64,16 @@ class TestTaskListWidgetSelection:
 
     def test_get_selected_task_when_no_tasks(self):
         """Test getting selected task when list is empty."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         widget.tasks = []
         selected = widget.get_selected_task()
         assert selected is None
 
     def test_get_selected_task_with_tasks(self):
         """Test getting selected task from task list."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         task1 = Task(title="Task 1", description="Desc 1", task_id="1", stage_uuid="uuid1")
         task2 = Task(title="Task 2", description="Desc 2", task_id="2", stage_uuid="uuid2")
         widget.tasks = [task1, task2]
@@ -83,7 +88,8 @@ class TestTaskListWidgetSelection:
 
     def test_get_selected_task_invalid_cursor(self):
         """Test getting selected task with invalid cursor position."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         task1 = Task(title="Task 1", description="Desc 1", task_id="1", stage_uuid="uuid1")
         widget.tasks = [task1]
         
@@ -109,7 +115,8 @@ class TestTaskListWidgetMessages:
 
     def test_action_select_with_task(self):
         """Test action_select emits TaskSelected message."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         task = Task(title="Task 1", description="Desc 1", task_id="1", stage_uuid="uuid1")
         widget.tasks = [task]
         
@@ -127,7 +134,8 @@ class TestTaskListWidgetMessages:
 
     def test_action_select_no_tasks(self):
         """Test action_select when no tasks."""
-        widget = TaskListWidget()
+        mock_service = MagicMock()
+        widget = TaskListWidget(get_all_tasks_service=mock_service)
         widget.tasks = []
         
         messages = []

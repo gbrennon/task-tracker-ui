@@ -45,11 +45,12 @@ class TestComponentIntegration:
         assert w1.task_id is None
         
         # With task_id
-        w2 = TaskTimerWidget(task_id="task-1")
+        mock_service = MagicMock()
+        w2 = TaskTimerWidget(task_id="task-1", get_task_service=mock_service)
         assert w2.task_id == "task-1"
         
         # With ID
-        w3 = TaskTimerWidget(task_id="task-2", id="timer-widget")
+        w3 = TaskTimerWidget(task_id="task-2", get_task_service=mock_service, id="timer-widget")
         assert w3.task_id == "task-2"
     
     def test_confirm_dialog_compose_consistency(self):

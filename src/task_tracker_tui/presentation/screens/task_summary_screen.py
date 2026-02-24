@@ -1,12 +1,19 @@
-from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
 
+from task_tracker_tui.core.ports import NavigatorPort
+from .app_screen import AppScreen
 
-class TaskSummaryScreen(Screen):
+
+class TaskSummaryScreen(AppScreen):
     """Screen to display summary of a completed task."""
 
-    def __init__(self, task_summary: str):
-        super().__init__()
+    def __init__(
+        self,
+        navigator: NavigatorPort,
+        task_summary: str,
+        **kwargs
+    ):
+        super().__init__(navigator=navigator, **kwargs)
         self.task_summary = task_summary
 
     def compose(self):
