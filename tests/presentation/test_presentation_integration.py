@@ -89,7 +89,7 @@ class TestRouterScreenManagement:
     def test_router_screen_registry_management(self):
         """Test router can manage screen registry."""
         app = MagicMock()
-        router = Router(app)
+        router = Router(app, MagicMock())
         
         screen_class = MagicMock()
         router.register_screen(ScreenName.HOME, screen_class)
@@ -104,7 +104,7 @@ class TestRouterScreenManagement:
     def test_router_error_handling(self):
         """Test router error handling for unknown screens."""
         app = MagicMock()
-        router = Router(app)
+        router = Router(app, MagicMock())
         
         # Should raise for unknown screen
         with pytest.raises(ValueError):
@@ -120,7 +120,7 @@ class TestScreenInitialization:
     
     def test_home_screen_initialization(self):
         """Test HomeScreen can be initialized."""
-        screen = HomeScreen()
+        screen = HomeScreen(navigator=MagicMock(), get_all_tasks_service=MagicMock())
         assert screen is not None
         assert hasattr(screen, 'compose')
     
@@ -134,7 +134,7 @@ class TestScreenInitialization:
         ]
         
         for summary in summaries:
-            screen = TaskSummaryScreen(task_summary=summary)
+            screen = TaskSummaryScreen(navigator=MagicMock(), task_summary=summary)
             assert screen.task_summary == summary
     
     def test_confirmation_screen_callback_variants(self):

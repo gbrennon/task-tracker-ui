@@ -5,7 +5,7 @@ from textual.containers import Container
 from task_tracker_tui.core.ports import NavigatorPort
 from task_tracker_tui.core.ports.get_all_tasks_port import GetAllTasksPort
 from ..components.task_list_widget import TaskListWidget
-from ..components.common_confirm import CommonConfirm
+from ..components.task_selected_message import TaskSelected
 from .app_screen import AppScreen
 
 class TaskListScreen(AppScreen):
@@ -17,7 +17,7 @@ class TaskListScreen(AppScreen):
         Binding("b", "back", "Back [b]"),
         Binding("escape", "back", "Back [esc]", show=True),
         Binding("enter", "select", "View Details [enter]"),
-        Binding("q", "quit", "Quit [q]"),
+
     ]
 
     def __init__(
@@ -32,16 +32,30 @@ class TaskListScreen(AppScreen):
     def compose(self):
         yield Header()
         yield Container(
-            TaskListWidget(get_all_tasks_service=self.get_all_tasks_service, id="task_list"),
+            TaskListWidget(id="task_list"),
             id="list-container"
         )
         yield Footer()
 
-    def on_task_list_widget_task_selected(self, message: TaskListWidget.TaskSelected) -> None:
-        """Handle task selection from the widget."""
+    async def on_mount(self) -> None:
+        """Fetch tasks and push them into the dumb widget."""
+        await self._reload_tasks()
+
+    async def on_screen_resume(self) -> None:
+        """Reload tasks whenever this screen returns to the top of the stack."""
+        await self._reload_tasks()
+
+    async def _reload_tasks(self) -> None:
+        response = await self.get_all_tasks_service.execute()
+        self.query_one("#task_list", TaskListWidget).update_tasks(response.tasks)
+
+    def on_task_selected(self, message: TaskSelected) -> None:
+        """Route to active task screen or read-only detail based on completion status."""
         task = message.task
-        # Emit navigation message instead of navigating directly
-        self.navigator.navigate_to("task_detail", task_id=task.task_id)
+        if task.is_completed():
+            self.navigator.navigate_to("task_detail", task_id=task.task_id)
+        else:
+            self.navigator.navigate_to("active_task", task_id=task.task_id)
 
     def action_cursor_down(self):
         widget = self.query_one("#task_list", TaskListWidget)
@@ -65,10 +79,3 @@ class TaskListScreen(AppScreen):
     def action_select(self):
         widget = self.query_one("#task_list", TaskListWidget)
         widget.action_select()
-
-    def action_quit(self):
-        async def on_confirm():
-            self.navigator.pop_current_screen()
-
-        confirm = CommonConfirm("Are you sure you want to quit?", on_confirm=on_confirm)
-        self.navigator.push_modal(confirm)

@@ -125,7 +125,7 @@ class TestRouter:
         assert call_kwargs['navigator'] == navigator
         assert call_kwargs['task_id'] == "123"
         assert 'get_task_service' in call_kwargs
-        assert 'toggle_task_timer_service' in call_kwargs
+        assert 'toggle_task_timer_service' not in call_kwargs
         assert 'create_task_service' not in call_kwargs
         app.push_screen.assert_called_once_with(screen_instance)
     
@@ -233,7 +233,7 @@ class TestRouter:
         assert call_kwargs['navigator'] == navigator
         assert call_kwargs['task_id'] == "456"
         assert 'get_task_service' in call_kwargs
-        assert 'toggle_task_timer_service' in call_kwargs
+        assert 'toggle_task_timer_service' not in call_kwargs
         assert 'create_task_service' not in call_kwargs
         app.pop_screen.assert_called_once()
         app.push_screen.assert_called_once_with(screen_instance)

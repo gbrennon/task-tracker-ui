@@ -99,37 +99,35 @@ python3 test_tracker.py
 
 The application uses **vim-style navigation**:
 
-- `h` - Go back / Navigate left
-- `j` - Move down in lists
-- `k` - Move up in lists
-- `l` - Navigate right (future use)
-- `n` - Start new task
+- `j` / `k` - Move down / up in lists
+- `t` - Create new task or resume the active one
 - `l` - List all tasks
-- `p` - Pause/Resume timer
-- `c` - Complete task
-- `q` - Quit/Go back
+- `p` - Pause / Resume timer (active task screen only)
+- `c` - Complete task (active task screen only)
+- `b` - Go back (all screens except home)
+- `q` - Quit application (home screen only)
 
 ## Workflow
 
-### Starting a New Task
+### Starting or Resuming a Task
 
-1. From home screen, press `n`
-2. Enter **Task ID** (e.g., `bb70ba41-250a-4bd5-9fbb-d7fb56346f64`)
-3. Enter **Stage UUID** (e.g., `531d37f4-26f4-4dfc-97e2-bae6f52d920e`)
-4. Timer automatically starts
+1. From home screen, press `t`
+2. If no active task exists, enter **Task ID** and **Stage UUID** — timer starts automatically
+3. If an active task already exists, you are taken directly to it
 
 ### Managing Active Task
 
-- Press `p` to pause/resume the timer
-- Press `c` to complete the task
-- Press `q` to return to menu (timer keeps running if not completed)
+- Press `p` to pause/resume the timer (no confirmation)
+- Press `c` to complete the task and optionally add notes
+- Press `b` to go back (task is automatically paused when leaving)
+- On return, the task resumes automatically
 
 ### Browsing Tasks
 
 1. From home screen, press `l` to list tasks
 2. Use `j`/`k` to navigate
-3. Press `Enter` to view task details
-4. Press `h` to go back
+3. Press `Enter` to view task details (completed tasks) or resume an active task
+4. Press `b` to go back
 
 ## Data Storage
 

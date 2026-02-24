@@ -1,10 +1,9 @@
-import asyncio
-
 from textual.binding import Binding
 from textual.widgets import Header, Footer, Static
 from textual.containers import Container
 
 from task_tracker_tui.core.ports import NavigatorPort
+from task_tracker_tui.core.ports.get_all_tasks_port import GetAllTasksPort
 from .app_screen import AppScreen
 from ..components.common_confirm import CommonConfirm
 
@@ -13,13 +12,14 @@ class HomeScreen(AppScreen):
     """Home screen with instructions and menu."""
 
     BINDINGS = [
-        Binding("n", "new_task", "New Task"),
+        Binding("t", "task", "Task (create/resume)"),
         Binding("l", "list_tasks", "List Tasks"),
         Binding("q", "quit", "Quit"),
     ]
 
-    def __init__(self, navigator: NavigatorPort, **kwargs):
+    def __init__(self, navigator: NavigatorPort, get_all_tasks_service: GetAllTasksPort, **kwargs):
         super().__init__(navigator=navigator, **kwargs)
+        self.get_all_tasks_service = get_all_tasks_service
 
     def compose(self):
         yield Header()
@@ -38,7 +38,7 @@ class HomeScreen(AppScreen):
                 "  • h/l     - Move left/right in menus\n"
                 "  • j/k     - Move down/up in lists\n\n"
                 "[bold green]\U0001f680 What would you like to do?[/bold green]\n"
-                "  [n] Start a NEW task\n"
+                "  [t] Create a NEW task or resume the active one\n"
                 "  [l] LIST all tasks\n"
                 "  [q] QUIT\n",
                 id="instructions"
@@ -47,8 +47,20 @@ class HomeScreen(AppScreen):
         )
         yield Footer()
 
-    def action_new_task(self):
-        self.navigator.navigate_to("create_task")
+    async def _find_active_task_id(self) -> str | None:
+        """Return the task_id of the first non-completed task, or None."""
+        response = await self.get_all_tasks_service.execute()
+        for task in response.tasks:
+            if not task.is_completed():
+                return task.task_id
+        return None
+
+    async def action_task(self):
+        active_id = await self._find_active_task_id()
+        if active_id:
+            self.navigator.navigate_to("active_task", task_id=active_id)
+        else:
+            self.navigator.navigate_to("create_task")
 
     def action_list_tasks(self):
         self.navigator.navigate_to("task_list")

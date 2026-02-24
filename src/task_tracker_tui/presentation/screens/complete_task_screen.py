@@ -18,6 +18,7 @@ class CompleteTaskScreen(AppScreen):
 
     BINDINGS = [
         Binding("escape", "cancel", "Cancel"),
+        Binding("b", "cancel", "Back [b]"),
     ]
 
     def __init__(
@@ -79,7 +80,7 @@ class CompleteTaskScreen(AppScreen):
             CompleteTaskRequest(task_id=self.task_id)
         )
         self.dismiss()
-        self.navigator.navigate_to("task_detail", task_id=self.task_id)
+        self.navigator.pop_current_screen()  # pop ActiveTaskScreen → back to home/list
 
     @on(Button.Pressed, "#cancel_btn")
     def handle_cancel(self):

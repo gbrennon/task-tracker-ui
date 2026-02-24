@@ -7,10 +7,9 @@ from task_tracker_tui.core.ports.toggle_task_timer_port import (
     ToggleTaskTimerPort,
     ToggleTaskTimerRequest,
 )
-from task_tracker_tui.core.ports.get_task_port import GetTaskPort
+from task_tracker_tui.core.ports.get_task_port import GetTaskRequest, GetTaskPort
 from ..components.task_timer_widget import TaskTimerWidget
 from ..components.task_action_bar import TaskActionBar
-from ..components.common_confirm import CommonConfirm
 from .app_screen import AppScreen
 
 
@@ -20,7 +19,7 @@ class ActiveTaskScreen(AppScreen):
     BINDINGS = [
         Binding("p", "toggle_pause", "Pause/Resume"),
         Binding("c", "complete", "Complete"),
-        Binding("q", "back_to_menu", "Back to Menu"),
+        Binding("b", "back_to_menu", "Back [b]"),
     ]
 
     def __init__(
@@ -36,21 +35,39 @@ class ActiveTaskScreen(AppScreen):
         self.toggle_task_timer_service = toggle_task_timer_service
         self.task_id = task_id
 
+    async def _fetch_task(self):
+        if not self.task_id:
+            return None
+        response = await self.get_task_service.execute(
+            GetTaskRequest(task_id=self.task_id)
+        )
+        return response.task
+
+    async def _auto_resume(self) -> None:
+        """Resume the task if it is paused and not yet completed."""
+        task = await self._fetch_task()
+        if task and not task.is_completed() and not task.timer.is_running:
+            await self.toggle_task_timer_service.execute(
+                ToggleTaskTimerRequest(task_id=self.task_id)
+            )
+
+    async def _auto_pause(self) -> None:
+        """Pause the task if it is currently running."""
+        task = await self._fetch_task()
+        if task and not task.is_completed() and task.timer.is_running:
+            await self.toggle_task_timer_service.execute(
+                ToggleTaskTimerRequest(task_id=self.task_id)
+            )
+
     def _on_pause_resume(self):
-        """Handle pause/resume from action bar."""
-        if not hasattr(self, 'current_task'):
-            return
-        
-        async def on_confirm():
+        """Toggle pause/resume directly without confirmation."""
+        async def _do_toggle():
             await self.toggle_task_timer_service.execute(
                 ToggleTaskTimerRequest(task_id=self.task_id)
             )
             await self.timer_widget.update_display()
 
-        action = "Pause" if self.current_task.timer.is_running else "Resume"
-        message_text = f"{action} this task?"
-        confirm = CommonConfirm(message_text, on_confirm=on_confirm)
-        self.navigator.push_modal(confirm)
+        self.run_worker(_do_toggle())
 
     def _on_complete(self):
         """Handle complete from action bar."""
@@ -77,11 +94,24 @@ class ActiveTaskScreen(AppScreen):
         )
         yield Footer()
 
-    def on_mount(self):
+    async def on_mount(self) -> None:
         self.timer_widget = self.query_one("#timer_widget", TaskTimerWidget)
         self.action_bar = self.query_one("#action_bar", TaskActionBar)
+        await self._auto_resume()
 
-    def on_timer_widget_updated(self, event: TaskTimerWidget.Updated):
+    async def on_screen_resume(self) -> None:
+        """Called when this screen returns to the top of the stack."""
+        await self._auto_resume()
+
+    async def on_screen_suspend(self) -> None:
+        """Called when another screen is pushed on top of this one."""
+        await self._auto_pause()
+
+    async def on_unmount(self) -> None:
+        """Called when this screen is popped off the stack."""
+        await self._auto_pause()
+
+    def on_task_timer_widget_updated(self, event: TaskTimerWidget.Updated):
         """Handle timer widget updates to sync action bar button state."""
         self.current_task = self.timer_widget.current_task
         if self.current_task:
@@ -94,4 +124,4 @@ class ActiveTaskScreen(AppScreen):
         self._on_complete()
 
     def action_back_to_menu(self):
-        pass
+        self.navigator.pop_current_screen()

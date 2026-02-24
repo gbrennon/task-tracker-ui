@@ -1,25 +1,19 @@
 #confirm-dialog {
-    width: auto;
+    width: 50;
     height: auto;
+    padding: 1 2;
 }
 
 #confirm-message {
     text-align: center;
-    padding: 1;
+    padding: 1 0;
     height: auto;
 }
 
 #confirm-buttons {
     align: center middle;
     height: auto;
-    margin-top: 2;
-}
-
-#confirm-hint {
-    text-align: center;
-    height: auto;
     margin-top: 1;
-    color: #999;
 }
 
 #confirm-yes, #confirm-no {

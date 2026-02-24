@@ -83,7 +83,7 @@ class TaskTrackerApp(App):
         self.router.register_screen(ScreenName.TASK_SUMMARY, TaskSummaryScreen)
 
         # Show home screen with proper navigator injection
-        self.push_screen(HomeScreen(navigator=self.navigator))
+        self.push_screen(HomeScreen(navigator=self.navigator, get_all_tasks_service=self.get_all_tasks_service))
 
     def on_navigate_to(self, message: NavigateTo) -> None:
         """Handle navigation requests from screens."""

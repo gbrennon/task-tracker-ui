@@ -1,46 +1,39 @@
-"""Task list widget for displaying and managing tasks."""
+"""Task list widget for displaying tasks."""
 
 from textual.widgets import DataTable, Static
 from textual.app import ComposeResult
-from textual.message import Message
-from textual.containers import Container, Vertical
+from textual.containers import Vertical
 
 from task_tracker_tui.core.models import Task
-from task_tracker_tui.core.ports.get_all_tasks_port import GetAllTasksPort
+from .task_selected_message import TaskSelected
 
 
 class TaskListWidget(Vertical):
-    """Widget for displaying a list of tasks in a table format."""
+    """Dumb widget for displaying a list of tasks in a table format.
 
-    class TaskSelected(Message):
-        """Message emitted when a task is selected."""
+    Receives task data from outside; does not fetch data itself.
+    """
 
-        def __init__(self, task: Task) -> None:
-            super().__init__()
-            self.task = task
-
-    def __init__(self, get_all_tasks_service: GetAllTasksPort, **kwargs):
+    def __init__(self, tasks: list[Task] | None = None, **kwargs):
         super().__init__(**kwargs)
-        self.get_all_tasks_service = get_all_tasks_service
-        self.tasks: list[Task] = []
+        self.tasks: list[Task] = tasks or []
 
     def compose(self) -> ComposeResult:
         """Create child widgets."""
         yield Static("[bold]\U0001f4cb Task List[/bold]\n")
         yield DataTable(id="tasks_table")
 
-    async def on_mount(self) -> None:
-        """Initialize the task list when widget is mounted."""
-        await self.load_tasks()
+    def on_mount(self) -> None:
+        """Populate table once the widget is mounted."""
+        self._populate_table()
 
-    async def load_tasks(self) -> None:
-        """Load all tasks from service and populate the table."""
-        response = await self.get_all_tasks_service.execute()
-        self.tasks = response.tasks
+    def update_tasks(self, tasks: list[Task]) -> None:
+        """Replace the displayed tasks and refresh the table."""
+        self.tasks = tasks
         self._populate_table()
 
     def _populate_table(self) -> None:
-        """Populate the DataTable with task data."""
+        """Populate the DataTable with current task data."""
         table = self.query_one("#tasks_table", DataTable)
         table.clear()
         table.cursor_type = "row"
@@ -76,7 +69,7 @@ class TaskListWidget(Vertical):
         if not self.tasks:
             return None
         table = self.query_one("#tasks_table", DataTable)
-        if table.cursor_row >= 0 and table.cursor_row < len(self.tasks):
+        if 0 <= table.cursor_row < len(self.tasks):
             return self.tasks[table.cursor_row]
         return None
 
@@ -94,4 +87,4 @@ class TaskListWidget(Vertical):
         """Handle selection of the current task."""
         task = self.get_selected_task()
         if task:
-            self.post_message(self.TaskSelected(task))
+            self.post_message(TaskSelected(task))

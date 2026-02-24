@@ -16,22 +16,22 @@ from task_tracker_tui.presentation.screens.confirmation_screen import Confirmati
 @pytest.mark.unit
 class TestHomeScreen:
     def test_home_screen_init(self):
-        screen = HomeScreen()
+        screen = HomeScreen(navigator=MagicMock(), get_all_tasks_service=MagicMock())
         assert screen is not None
 
     def test_home_screen_has_bindings(self):
         assert hasattr(HomeScreen, 'BINDINGS')
 
-    def test_action_new_task_exists(self):
-        screen = HomeScreen()
-        assert hasattr(screen, 'action_new_task')
+    def test_action_task_exists(self):
+        screen = HomeScreen(navigator=MagicMock(), get_all_tasks_service=MagicMock())
+        assert hasattr(screen, 'action_task')
 
     def test_action_list_tasks_exists(self):
-        screen = HomeScreen()
+        screen = HomeScreen(navigator=MagicMock(), get_all_tasks_service=MagicMock())
         assert hasattr(screen, 'action_list_tasks')
 
     def test_action_quit_exists(self):
-        screen = HomeScreen()
+        screen = HomeScreen(navigator=MagicMock(), get_all_tasks_service=MagicMock())
         assert hasattr(screen, 'action_quit')
 
 
@@ -39,7 +39,7 @@ class TestHomeScreen:
 class TestCreateTaskScreen:
     def test_create_task_screen_init(self):
         mock_service = MagicMock()
-        screen = CreateTaskScreen(create_task_service=mock_service)
+        screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
         assert screen is not None
 
     def test_create_task_screen_has_bindings(self):
@@ -47,7 +47,7 @@ class TestCreateTaskScreen:
 
     def test_action_cancel_exists(self):
         mock_service = MagicMock()
-        screen = CreateTaskScreen(create_task_service=mock_service)
+        screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
         assert hasattr(screen, 'action_cancel')
 
 
@@ -55,7 +55,7 @@ class TestCreateTaskScreen:
 class TestTaskListScreen:
     def test_task_list_screen_init(self):
         mock_service = MagicMock()
-        screen = TaskListScreen(get_all_tasks_service=mock_service)
+        screen = TaskListScreen(navigator=MagicMock(), get_all_tasks_service=mock_service)
         assert screen is not None
 
     def test_task_list_screen_has_bindings(self):
@@ -63,18 +63,18 @@ class TestTaskListScreen:
 
     def test_action_select_exists(self):
         mock_service = MagicMock()
-        screen = TaskListScreen(get_all_tasks_service=mock_service)
+        screen = TaskListScreen(navigator=MagicMock(), get_all_tasks_service=mock_service)
         assert hasattr(screen, 'action_select')
 
     def test_action_back_exists(self):
         mock_service = MagicMock()
-        screen = TaskListScreen(get_all_tasks_service=mock_service)
+        screen = TaskListScreen(navigator=MagicMock(), get_all_tasks_service=mock_service)
         assert hasattr(screen, 'action_back')
 
-    def test_action_quit_exists(self):
-        mock_service = MagicMock()
-        screen = TaskListScreen(get_all_tasks_service=mock_service)
-        assert hasattr(screen, 'action_quit')
+    def test_action_quit_not_bound(self):
+        """q should not be a bound key in TaskListScreen — only HomeScreen has quit."""
+        bound_keys = [b.key for b in TaskListScreen.BINDINGS]
+        assert "q" not in bound_keys
 
 
 @pytest.mark.unit
@@ -82,13 +82,13 @@ class TestTaskDetailScreen:
     def test_task_detail_screen_init(self):
         mock_get = MagicMock()
         mock_toggle = MagicMock()
-        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle, task_id="test-123")
+        screen = TaskDetailScreen(navigator=MagicMock(), get_task_service=mock_get, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_task_detail_screen_default_init(self):
         mock_get = MagicMock()
         mock_toggle = MagicMock()
-        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
+        screen = TaskDetailScreen(navigator=MagicMock(), get_task_service=mock_get)
         assert screen.task_id is None
 
     def test_task_detail_screen_has_bindings(self):
@@ -96,15 +96,13 @@ class TestTaskDetailScreen:
 
     def test_action_back_exists(self):
         mock_get = MagicMock()
-        mock_toggle = MagicMock()
-        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
+        screen = TaskDetailScreen(navigator=MagicMock(), get_task_service=mock_get)
         assert hasattr(screen, 'action_back')
 
-    def test_action_quit_exists(self):
-        mock_get = MagicMock()
-        mock_toggle = MagicMock()
-        screen = TaskDetailScreen(get_task_service=mock_get, toggle_task_timer_service=mock_toggle)
-        assert hasattr(screen, 'action_quit')
+    def test_action_quit_not_bound(self):
+        """q should not be a bound key in TaskDetailScreen — only HomeScreen has quit."""
+        bound_keys = [b.key for b in TaskDetailScreen.BINDINGS]
+        assert "q" not in bound_keys
 
 
 @pytest.mark.unit
@@ -112,7 +110,7 @@ class TestActiveTaskScreen:
     def test_active_task_screen_init(self):
         mock_toggle = MagicMock()
         mock_get = MagicMock()
-        screen = ActiveTaskScreen(toggle_task_timer_service=mock_toggle, get_task_service=mock_get, task_id="test-123")
+        screen = ActiveTaskScreen(navigator=MagicMock(), toggle_task_timer_service=mock_toggle, get_task_service=mock_get, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_active_task_screen_has_bindings(self):
@@ -125,7 +123,7 @@ class TestCompleteTaskScreen:
         mock_get = MagicMock()
         mock_update = MagicMock()
         mock_complete = MagicMock()
-        screen = CompleteTaskScreen(get_task_service=mock_get, update_task_notes_service=mock_update, complete_task_service=mock_complete, task_id="test-123")
+        screen = CompleteTaskScreen(navigator=MagicMock(), get_task_service=mock_get, update_task_notes_service=mock_update, complete_task_service=mock_complete, task_id="test-123")
         assert screen.task_id == "test-123"
 
     def test_complete_task_screen_has_bindings(self):
@@ -135,7 +133,7 @@ class TestCompleteTaskScreen:
 @pytest.mark.unit
 class TestTaskSummaryScreen:
     def test_task_summary_screen_init(self):
-        screen = TaskSummaryScreen(task_summary="Summary")
+        screen = TaskSummaryScreen(navigator=MagicMock(), task_summary="Summary")
         assert screen.task_summary == "Summary"
 
 

@@ -15,6 +15,7 @@ class CreateTaskScreen(AppScreen):
 
     BINDINGS = [
         Binding("escape", "cancel", "Cancel"),
+        Binding("b", "cancel", "Back [b]"),
     ]
 
     def __init__(

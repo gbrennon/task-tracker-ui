@@ -17,7 +17,7 @@ class TestCreateTaskScreenInit:
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
             mock_service = MagicMock()
-            screen = CreateTaskScreen(create_task_service=mock_service)
+            screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
             assert screen is not None
         finally:
             textual_context.active_app.reset(token)
@@ -32,7 +32,7 @@ class TestCreateTaskScreenInit:
         """Test CreateTaskScreen compose creates widgets."""
         from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
         mock_service = MagicMock()
-        screen = CreateTaskScreen(create_task_service=mock_service)
+        screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
         widgets = list(screen.compose())
         assert len(widgets) > 0
 
@@ -45,7 +45,7 @@ class TestCreateTaskScreenActions:
         """Test action_cancel method exists."""
         from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
         mock_service = MagicMock()
-        screen = CreateTaskScreen(create_task_service=mock_service)
+        screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
         assert hasattr(screen, 'action_cancel')
         assert callable(screen.action_cancel)
 
@@ -58,7 +58,7 @@ class TestCreateTaskScreenButtonHandlers:
         """Test handle_cancel method exists."""
         from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
         mock_service = MagicMock()
-        screen = CreateTaskScreen(create_task_service=mock_service)
+        screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
         assert hasattr(screen, 'handle_cancel')
         assert callable(screen.handle_cancel)
     
@@ -73,7 +73,7 @@ class TestCreateTaskScreenButtonHandlers:
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
             mock_service = MagicMock()
-            screen = CreateTaskScreen(create_task_service=mock_service)
+            screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = ""
@@ -109,7 +109,7 @@ class TestCreateTaskScreenButtonHandlers:
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
             mock_service = MagicMock()
-            screen = CreateTaskScreen(create_task_service=mock_service)
+            screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "task-id"
@@ -144,9 +144,10 @@ class TestCreateTaskScreenButtonHandlers:
         token = textual_context.active_app.set(mock_app)
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
+            mock_navigator = MagicMock()
             mock_service = MagicMock()
             mock_service.execute = AsyncMock()
-            screen = CreateTaskScreen(create_task_service=mock_service)
+            screen = CreateTaskScreen(navigator=mock_navigator, create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "task-id"
@@ -163,7 +164,6 @@ class TestCreateTaskScreenButtonHandlers:
                     return mock_error
             
             screen.query_one = Mock(side_effect=query_side_effect)
-            screen.post_message = Mock()
             screen.dismiss = Mock()
             
             await screen.handle_create()
@@ -171,11 +171,8 @@ class TestCreateTaskScreenButtonHandlers:
             # Verify that the mock_service (passed to screen) was called
             mock_service.execute.assert_called_once()
             screen.dismiss.assert_called_once()
-            # Verify that post_message was called with NavigateTo message
-            screen.post_message.assert_called_once()
-            nav_message = screen.post_message.call_args[0][0]
-            assert nav_message.screen_name == "active_task"
-            assert nav_message.kwargs == {"task_id": "task-id"}
+            # Verify navigator was called to navigate to active_task
+            mock_navigator.navigate_to.assert_called_once_with("active_task", task_id="task-id")
         finally:
             textual_context.active_app.reset(token)
     
@@ -190,7 +187,7 @@ class TestCreateTaskScreenButtonHandlers:
         try:
             from task_tracker_tui.presentation.screens.create_task_screen import CreateTaskScreen
             mock_service = MagicMock()
-            screen = CreateTaskScreen(create_task_service=mock_service)
+            screen = CreateTaskScreen(navigator=MagicMock(), create_task_service=mock_service)
             
             mock_input_task_id = MagicMock()
             mock_input_task_id.value = "   "

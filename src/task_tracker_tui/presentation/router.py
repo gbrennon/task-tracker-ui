@@ -30,10 +30,10 @@ class Router:
         
         # Map screen names to their required service parameters
         self._screen_services_map = {
-            ScreenName.HOME: ['navigator'],
+            ScreenName.HOME: ['navigator', 'get_all_tasks_service'],
             ScreenName.CREATE_TASK: ['navigator', 'create_task_service'],
             ScreenName.TASK_LIST: ['navigator', 'get_all_tasks_service'],
-            ScreenName.TASK_DETAIL: ['navigator', 'get_task_service', 'toggle_task_timer_service'],
+            ScreenName.TASK_DETAIL: ['navigator', 'get_task_service'],
             ScreenName.ACTIVE_TASK: ['navigator', 'toggle_task_timer_service', 'get_task_service'],
             ScreenName.COMPLETE_TASK: ['navigator', 'get_task_service', 'update_task_notes_service', 'complete_task_service'],
             ScreenName.TASK_SUMMARY: ['navigator'],
